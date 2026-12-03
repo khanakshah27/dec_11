@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Happy Birthday!</title>
+  <meta name="description" content="A birthday website, made with love.">
+  <meta name="theme-color" content="#fff6ec">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <nav class="nav" id="nav" aria-label="Sections">
+    <a href="#album">Album</a>
+    <a href="#recipe">Recipe</a>
+    <a href="#wrapped">Wrapped</a>
+    <a href="#letters">Letters</a>
+    <a href="#story">Story</a>
+    <a href="#cake">Cake</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1><span class="hb">Happy Birthday</span><span class="who" id="who"></span></h1>
+    <p class="lede" id="lede"></p>
+    <div class="countdown" id="countdown" aria-live="polite"></div>
+    <button class="btn" id="partyBtn">Let's party 🎉</button>
+    <a class="scroll" href="#album" aria-label="Scroll down">↓</a>
+  </header>
+
+  <main>
+    <section id="album" class="section">
+      <p class="kicker">Chapter one</p>
+      <h2>The Photo Album</h2>
+      <p class="sub">Little moments, big love. Tap a photo.</p>
+      <div class="album" id="albumGrid"></div>
+    </section>
+
+    <section id="recipe" class="section tinted">
+      <p class="kicker">Chapter two</p>
+      <div class="recipe-card" id="recipeCard"></div>
+    </section>
+
+    <section id="wrapped" class="section dark">
+      <p class="kicker">Chapter three</p>
+      <h2 id="wrappedTitle"></h2>
+      <p class="sub" id="wrappedSub"></p>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section id="letters" class="section">
+      <p class="kicker">Chapter four</p>
+      <h2 id="lettersTitle"></h2>
+      <p class="sub" id="lettersSub"></p>
+      <div class="envelopes" id="envelopes"></div>
+    </section>
+
+    <section id="story" class="section tinted">
+      <p class="kicker">Chapter five</p>
+      <h2 id="storyTitle"></h2>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <section id="cake" class="section cake-section">
+      <p class="kicker">The finale</p>
+      <h2 id="cakeTitle"></h2>
+      <p class="sub" id="cakeSub"></p>
+      <div class="cake" id="cake" aria-label="Birthday cake">
+        <div class="candles" id="candles"></div>
+        <div class="tier t1"></div><div class="tier t2"></div><div class="plate"></div>
+      </div>
+      <p class="wish" id="wish" aria-live="polite"></p>
+      <div class="finale" id="finale" hidden>
+        <h3 id="finaleHead"></h3>
+        <p id="finaleMsg"></p>
+        <p class="sign" id="sign"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Made with ♥ on a laptop, for the best person I know.</footer>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+    <button class="lb-nav prev" id="lbPrev" aria-label="Previous">‹</button>
+    <figure><div class="lb-img" id="lbImg"></div><figcaption id="lbCap"></figcaption></figure>
+    <button class="lb-nav next" id="lbNext" aria-label="Next">›</button>
+  </div>
+
+  <div class="letter-modal" id="letterModal" hidden role="dialog" aria-modal="true">
+    <div class="letter-paper">
+      <button class="lb-close dark" id="letterClose" aria-label="Close">×</button>
+      <p class="letter-tag" id="letterTag"></p>
+      <p class="letter-text" id="letterText"></p>
+      <p class="letter-sign" id="letterSign"></p>
+    </div>
+  </div>
+
+  <script src="content.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
