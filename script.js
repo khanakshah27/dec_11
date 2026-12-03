@@ -511,79 +511,122 @@
     io.observe(el);
   });
 
-  // ---------- intro: a pastel code editor boots the birthday ----------
+  // ---------- intro: particles flow on a noise field, then spring into the greeting ----------
   (function intro() {
     const el = $("intro");
     const finish = () => { document.body.classList.remove("intro-on"); el.remove(); };
-    if (reduceMotion) { finish(); return; }
+    const cvs = document.createElement("canvas"), g = cvs.getContext("2d");
+    if (reduceMotion || !g) { finish(); return; }
 
-    el.innerHTML = `
-      <div class="win">
-        <div class="win-bar"><i></i><i></i><i></i><span>birthday.js &mdash; monika</span></div>
-        <pre class="code" id="introCode"></pre>
-        <div class="term" id="introTerm"></div>
-      </div>
-      <p class="hint">press any key or tap to skip</p>`;
-    const code = el.querySelector("#introCode"), term = el.querySelector("#introTerm");
-    const caret = document.createElement("span"); caret.className = "caret";
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight, TAU = Math.PI * 2;
+    cvs.width = W * dpr; cvs.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const meta = document.createElement("div");
+    meta.className = "meta"; meta.innerHTML = "<span>loading joy&hellip;</span><b>0%</b>";
+    el.append(cvs, meta);
+    const pctEl = meta.querySelector("b");
 
-    let skipped = false;
-    const skip = () => { skipped = true; };
-    el.addEventListener("click", skip);
-    addEventListener("keydown", skip, { once: true });
-    const wait = ms => new Promise(r => skipped ? r() : setTimeout(r, ms));
+    let skip = false;
+    el.addEventListener("click", () => { skip = true; });
+    addEventListener("keydown", () => { skip = true; }, { once: true });
+    let mx = -9999, my = -9999;
+    const onMove = e => { mx = e.clientX; my = e.clientY; };
+    addEventListener("pointermove", onMove);
 
-    async function typeInto(parent, segs, speed = 10) {
-      for (const [text, cls] of segs) {
-        const s = document.createElement("span");
-        if (cls) s.className = cls;
-        parent.appendChild(s); parent.appendChild(caret);
-        if (skipped) { s.textContent = text; continue; }
-        for (const ch of text) { s.textContent += ch; await wait(speed); }
+    const fontsReady = Promise.race([
+      Promise.all([document.fonts.load('italic 500 100px "Cormorant Garamond"'), document.fonts.load("100px Parisienne")]),
+      new Promise(r => setTimeout(r, 1500)),
+    ]);
+    fontsReady.catch(() => {}).then(start);
+
+    function start() {
+      // 1. Sample the real headline so the particles land exactly where the page's own text will be.
+      const hb = document.querySelector(".hb"), who = $("who");
+      const centre = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      const font = e => { const c = getComputedStyle(e); return `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; };
+      const off = document.createElement("canvas"); off.width = W; off.height = H;
+      const o = off.getContext("2d", { willReadFrequently: true });
+      o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#000";
+      const sample = (draw, line, step) => {
+        o.clearRect(0, 0, W, H); draw();
+        const d = o.getImageData(0, 0, W, H).data, pts = [];
+        for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 128) pts.push({ x, y, line });
+        return pts;
+      };
+      const drawLines = step => [
+        ...sample(() => { o.font = font(hb); const [x, y] = centre(hb); o.fillText("Happy Birthday", x, y); }, 0, step),
+        ...sample(() => { o.save(); const [x, y] = centre(who); o.translate(x, y); o.rotate(-3 * Math.PI / 180); o.font = font(who); o.fillText(C.name, 0, 0); o.restore(); }, 1, step),
+      ];
+      const want = W < 600 ? 2300 : 4400;
+      let step = 3, pts = drawLines(step);
+      if (pts.length > want * 1.5) { step = 4; pts = drawLines(step); }
+      else if (pts.length < want * .65) { step = 2; pts = drawLines(step); }
+      for (let i = pts.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
+      pts = pts.slice(0, want);
+
+      // 2. Particles.
+      const FLOW = [[255, 111, 129], [255, 190, 70], [110, 200, 160], [110, 190, 235], [255, 150, 180], [255, 170, 130]];
+      const INK = [47, 62, 78], CORAL = [255, 111, 129];
+      const ps = pts.map(t => ({
+        x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, tx: t.x, ty: t.y,
+        s: .6 + Math.random() * .9, r: 1 + Math.random() * .9, delay: Math.random() * .8,
+        c: FLOW[(Math.random() * FLOW.length) | 0], to: t.line ? CORAL : INK, bx: 0, by: 0,
+      }));
+
+      const T_FLOW = 2.1, T_FORM = 2.3, T_HOLD = .9;
+      const t0 = performance.now(); let phase = "flow", tPhase = 0;
+      const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+
+      function toBurst(t) {
+        phase = "burst"; tPhase = t;
+        document.body.classList.remove("intro-on");
+        el.classList.add("burst");
+        const cx = W / 2, cy = H / 2;
+        ps.forEach(p => {
+          const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1, sp = 3 + Math.random() * 10;
+          p.bx = dx / d * sp + (Math.random() - .5) * 3; p.by = dy / d * sp - 1.5 - Math.random() * 3;
+        });
+        setTimeout(() => burst(innerWidth / 2, innerHeight * .3, 130), 250);
       }
+
+      function frame(now) {
+        const t = (now - t0) / 1000;
+        if (skip && phase !== "burst") toBurst(t);
+        if (phase === "flow" && t >= T_FLOW) { phase = "form"; tPhase = t; }
+        else if (phase === "form" && t - tPhase >= T_FORM) { phase = "hold"; tPhase = t; }
+        else if (phase === "hold" && t - tPhase >= T_HOLD) toBurst(t);
+        const tp = t - tPhase;
+        pctEl.textContent = Math.min(100, Math.round(t / (T_FLOW + T_FORM + T_HOLD) * 100)) + "%";
+
+        g.globalCompositeOperation = "destination-out";
+        g.fillStyle = `rgba(0,0,0,${phase === "flow" ? .13 : phase === "form" ? .32 : 1})`;
+        g.fillRect(0, 0, W, H);
+        g.globalCompositeOperation = "source-over";
+        g.globalAlpha = phase === "burst" ? Math.max(0, 1 - tp / 1.05) : 1;
+
+        const mix = phase === "form" ? ease(Math.min(1, tp / T_FORM)) : phase === "flow" ? 0 : 1;
+        for (const p of ps) {
+          if (phase === "burst") { p.x += p.bx; p.y += p.by; p.by += .13; p.bx *= .985; }
+          else {
+            const a = (Math.sin(p.x * .0042 + t * .7) + Math.cos(p.y * .0051 - t * .5) + Math.sin((p.x + p.y) * .0021 + t * .35)) * 1.6;
+            const fw = phase === "flow" ? 0 : phase === "form" ? Math.min(1, Math.max(0, (tp - p.delay) / .9)) : 1;
+            p.vx = p.vx * (.9 - .06 * fw) + Math.cos(a) * (1 - fw) * .26 * p.s + (p.tx - p.x) * .05 * fw;
+            p.vy = p.vy * (.9 - .06 * fw) + Math.sin(a) * (1 - fw) * .26 * p.s + (p.ty - p.y) * .05 * fw;
+            const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+            if (d2 < 14400) { const d = Math.sqrt(d2) || 1, f = (1 - d / 120) * 5; p.vx += dx / d * f; p.vy += dy / d * f; }
+            p.x += p.vx * (phase === "flow" ? 2.4 * p.s : 1); p.y += p.vy * (phase === "flow" ? 2.4 * p.s : 1);
+            if (phase === "flow") { if (p.x < -12) p.x = W + 12; else if (p.x > W + 12) p.x = -12; if (p.y < -12) p.y = H + 12; else if (p.y > H + 12) p.y = -12; }
+          }
+          const c = p.c, k = p.to;
+          g.fillStyle = mix === 0 ? `rgb(${c[0]},${c[1]},${c[2]})`
+            : `rgb(${(c[0] + (k[0] - c[0]) * mix) | 0},${(c[1] + (k[1] - c[1]) * mix) | 0},${(c[2] + (k[2] - c[2]) * mix) | 0})`;
+          g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill();
+        }
+        g.globalAlpha = 1;
+
+        if (phase === "burst" && tp > 1.1) { removeEventListener("pointermove", onMove); finish(); return; }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     }
-    const line = (html, cls = "") => {
-      const d = document.createElement("div");
-      if (cls) d.className = cls;
-      d.innerHTML = html; term.appendChild(d); return d;
-    };
-
-    (async () => {
-      await wait(500);
-      await typeInto(code, [
-        ["// birthday.js\n", "c"],
-        ["const ", "k"], ["monika = {\n  name: ", ""], ["\"Monika\"", "s"], [",\n  loves: [", ""],
-        ["\"painting\"", "s"], [", ", ""], ["\"shopping\"", "s"], [", ", ""], ["\"art\"", "s"], ["],\n};\n\n", ""],
-        ["function ", "k"], ["celebrate", "f"], ["(person) {\n  ", ""], ["return ", "k"],
-        ["`Happy Birthday, ${person.name}!`", "s"], [";\n}", ""],
-      ], 9);
-      caret.remove();
-      await wait(350);
-
-      const cmd = line('<span class="pr">$</span> ');
-      await typeInto(cmd, [["node birthday.js", ""]], 22);
-      caret.remove(); await wait(300);
-
-      const comp = line('<span class="dim">compiling 365 days of memories</span><span class="pbar"><i></i></span>');
-      await wait(60);
-      comp.querySelector("i").style.width = "100%";
-      if (skipped) comp.querySelector("i").style.transition = "none";
-      await wait(1000);
-      comp.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
-      await wait(280); line('<span class="ok">✓</span> baking cake 🎂');
-      await wait(300); line('<span class="ok">✓</span> deploying love → <span class="dim">monika.birthday</span>');
-      await wait(420);
-      const call = line('<span class="pr">&gt;</span> ');
-      await typeInto(call, [["celebrate(monika)", ""]], 30);
-      caret.remove(); await wait(380);
-      line('"Happy Birthday, Monika! 🎉"', "final");
-      await wait(1000);
-
-      document.body.classList.remove("intro-on");
-      el.classList.add("exit");
-      setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 190), 500);
-      el.addEventListener("animationend", finish, { once: true });
-      setTimeout(finish, 1500); // safety net
-    })();
   })();
 })();
