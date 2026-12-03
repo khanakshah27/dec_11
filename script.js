@@ -445,7 +445,7 @@
     if (reduceMotion) { done(); return; }
 
     const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
-    const palette = ["#ff6f81", "#ffc94a", "#9fd8bd", "#8ccdf0"];
+    const palette = ["#ffd9e2", "#ffc2d1", "#ffaec3", "#ff9db4"]; // shades of pastel pink
     const base = Math.min(W, H);
     const dots = palette.map(color => {
       const size = base * rand(.42, .62);
@@ -478,7 +478,7 @@
     }).then(() => {
       const big = document.createElement("div");
       big.className = "dot";
-      big.style.cssText = `width:${base * .4}px;height:${base * .4}px;background:#ffd1dc;transform:${pos(base * .4, cx, cy)};z-index:2`;
+      big.style.cssText = `width:${base * .4}px;height:${base * .4}px;background:#ffc2d1;transform:${pos(base * .4, cx, cy)};z-index:2`;
       el.appendChild(big);
       dots.forEach(({ d }) => d.style.opacity = 0);
       const bs = base * .4, grow = Math.hypot(W, H) / bs * 1.05;
