@@ -320,9 +320,81 @@
   // ---------- palette ----------
   $("paletteTitle").textContent = C.palette.title;
   $("paletteSub").textContent = C.palette.sub;
-  const SIZES = [172, 190, 160, 182, 174];
-  $("swatches").innerHTML = C.palette.swatches.map((w, i) =>
-    `<div class="swatch reveal"><i style="--c:${esc(w.color)};--d:${SIZES[i % SIZES.length]}px"><b>${esc(w.name)}</b></i><span>${esc(w.text)}</span></div>`).join("");
+  const stage = $("bottleStage"), bottlesEl = $("bottles"), writing = $("writing"), words = $("words"), wSwash = $("wSwash"), fbrush = $("fbrush"), fbTip = $("fbTip");
+  const bottleSVG = w => `<svg viewBox="0 0 120 214" aria-hidden="true">
+    <g class="inbrush"><g transform="rotate(8 60 128)">
+      <rect x="55" y="-40" width="10" height="132" rx="5" fill="#f2c88f"/>
+      <rect x="53.5" y="86" width="13" height="20" rx="2.5" fill="#cfd8de"/>
+      <path d="M54 104 L66 104 L64 132 Q60 140 56 132Z" fill="${esc(w.color)}"/>
+    </g></g>
+    <path d="M16 118 Q38 110 60 118 T104 118 V184 a22 22 0 0 1 -22 22 H38 a22 22 0 0 1 -22 -22 Z" fill="${esc(w.color)}" opacity=".96"/>
+    <path d="M38 46 H82 V74 Q104 80 104 104 V184 a22 22 0 0 1 -22 22 H38 a22 22 0 0 1 -22 -22 V104 Q16 80 38 74 Z" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.95)" stroke-width="3"/>
+    <ellipse cx="60" cy="46" rx="22" ry="6" fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.95)" stroke-width="2.5"/>
+    <path d="M26 112 V176" stroke="rgba(255,255,255,.75)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="26" y="148" width="68" height="36" rx="5" fill="#fffdf8" opacity=".96"/>
+    <text class="bl-name" x="60" y="173" text-anchor="middle" font-size="18" fill="#2f3e4e">${esc(w.name)}</text>
+  </svg>`;
+  C.palette.swatches.forEach((w, i) => {
+    const b = document.createElement("button");
+    b.className = "bottle";
+    b.style.setProperty("--c", w.color);
+    b.setAttribute("aria-label", `${w.name}: tap to read`);
+    b.innerHTML = bottleSVG(w);
+    b.addEventListener("click", () => writeWith(i, b));
+    bottlesEl.appendChild(b);
+  });
+  stage.classList.add("reveal");
+
+  let swishAnims = [], swishTok = 0;
+  const swashPath = wSwash.querySelector("path");
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const clip = (el, pct) => { el.style.clipPath = `inset(0 ${pct}% 0 0)`; };
+
+  async function writeWith(i, bottle) {
+    const w = C.palette.swatches[i], me = ++swishTok;
+    swishAnims.forEach(a => a.cancel()); swishAnims = [];
+    document.querySelectorAll(".bottle").forEach(b => b.classList.remove("lent", "active"));
+    swashPath.setAttribute("stroke", w.color); fbTip.setAttribute("fill", w.color);
+    words.classList.remove("idle"); words.textContent = w.text;
+
+    if (reduceMotion) { clip(wSwash, 0); clip(words, 0); bottle.classList.add("active"); return; }
+    clip(wSwash, 100); clip(words, 100);
+    bottle.classList.add("lent", "active");
+
+    const sr = stage.getBoundingClientRect(), br = bottle.getBoundingClientRect(), wr = writing.getBoundingClientRect();
+    const k = Math.max(br.width / 120, .75) * 1.25, fw = 44 * k, fh = 176 * k;
+    fbrush.style.width = fw + "px"; fbrush.style.height = fh + "px";
+    const at = (x, y, a) => `translate(${x - fw / 2}px, ${y - fh}px) rotate(${a}deg)`;
+    const tip = { x: br.left - sr.left + br.width * .51, y: br.top - sr.top + br.height * .645 };
+    const L = wr.left - sr.left + wr.width * .08, R = wr.left - sr.left + wr.width * .92;
+    const cy = wr.top - sr.top + wr.height * .52;
+    const run = (el, frames, opts) => { const a = el.animate(frames, { fill: "forwards", ...opts }); swishAnims.push(a); return a.finished.catch(() => "cancelled"); };
+    const sweep = (y, amp, n = 28) => Array.from({ length: n + 1 }, (_, t) => {
+      const f = t / n;
+      return { transform: at(L + (R - L) * f, y + Math.sin(f * Math.PI * 3) * amp, 30 + Math.sin(f * Math.PI * 4) * 5) };
+    });
+
+    fbrush.style.opacity = 1;
+    // 1. lift out of the bottle and arc over to the strip
+    let r = await run(fbrush, [{ transform: at(tip.x, tip.y, 8) }, { transform: at((tip.x + L) / 2, Math.min(tip.y, cy) - 90, 20), offset: .5 }, { transform: at(L, cy, 30) }], { duration: 650, easing: "ease-in-out" });
+    if (me !== swishTok) return;
+    // 2. the swish: a stripe of paint
+    await Promise.all([run(fbrush, sweep(cy, 9), { duration: 800, easing: "cubic-bezier(.4,0,.2,1)" }),
+      run(wSwash, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: 800, easing: "cubic-bezier(.4,0,.2,1)" })]);
+    if (me !== swishTok) return;
+    // 3. lift and glide back to the start
+    await run(fbrush, [{ transform: at(R, cy, 30) }, { transform: at((L + R) / 2, cy - 70, 38), offset: .5 }, { transform: at(L, cy - 4, 30) }], { duration: 450, easing: "ease-in-out" });
+    if (me !== swishTok) return;
+    // 4. write the words
+    await Promise.all([run(fbrush, sweep(cy - 4, 6, 40), { duration: 1500, easing: "cubic-bezier(.45,0,.3,1)" }),
+      run(words, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: 1500, easing: "cubic-bezier(.45,0,.3,1)" })]);
+    if (me !== swishTok) return;
+    // 5. back into its bottle
+    await run(fbrush, [{ transform: at(R, cy, 30) }, { transform: at((tip.x + R) / 2, Math.min(tip.y, cy) - 90, 20), offset: .5 }, { transform: at(tip.x, tip.y, 8) }], { duration: 650, easing: "ease-in-out" });
+    if (me !== swishTok) return;
+    fbrush.style.opacity = 0;
+    bottle.classList.remove("lent");
+  }
 
   // ---------- receipt ----------
   const RC = C.receipt;
