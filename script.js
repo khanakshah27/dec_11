@@ -511,59 +511,79 @@
     io.observe(el);
   });
 
-  // ---------- intro: circles drift around, then gather into the greeting ----------
+  // ---------- intro: a pastel code editor boots the birthday ----------
   (function intro() {
     const el = $("intro");
-    const done = () => { document.body.classList.remove("intro-on"); el.remove(); };
-    if (reduceMotion) { done(); return; }
+    const finish = () => { document.body.classList.remove("intro-on"); el.remove(); };
+    if (reduceMotion) { finish(); return; }
 
-    const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
-    const palette = ["#ffe6ec", "#ffbdce", "#ff94ae", "#f2668b"]; // pale to deep rose, clearly different
-    const base = Math.min(W, H);
-    const dots = palette.map(color => {
-      const size = base * rand(.42, .62);
+    el.innerHTML = `
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>birthday.js &mdash; monika</span></div>
+        <pre class="code" id="introCode"></pre>
+        <div class="term" id="introTerm"></div>
+      </div>
+      <p class="hint">press any key or tap to skip</p>`;
+    const code = el.querySelector("#introCode"), term = el.querySelector("#introTerm");
+    const caret = document.createElement("span"); caret.className = "caret";
+
+    let skipped = false;
+    const skip = () => { skipped = true; };
+    el.addEventListener("click", skip);
+    addEventListener("keydown", skip, { once: true });
+    const wait = ms => new Promise(r => skipped ? r() : setTimeout(r, ms));
+
+    async function typeInto(parent, segs, speed = 10) {
+      for (const [text, cls] of segs) {
+        const s = document.createElement("span");
+        if (cls) s.className = cls;
+        parent.appendChild(s); parent.appendChild(caret);
+        if (skipped) { s.textContent = text; continue; }
+        for (const ch of text) { s.textContent += ch; await wait(speed); }
+      }
+    }
+    const line = (html, cls = "") => {
       const d = document.createElement("div");
-      d.className = "dot";
-      d.style.cssText = `width:${size}px;height:${size}px;background:${color};opacity:.95`;
-      el.appendChild(d);
-      return { d, size };
-    });
-    const hint = document.createElement("p");
-    hint.className = "hint"; hint.textContent = "something lovely is coming…";
-    el.appendChild(hint);
+      if (cls) d.className = cls;
+      d.innerHTML = html; term.appendChild(d); return d;
+    };
 
-    const pos = (size, x, y) => `translate(${x - size / 2}px, ${y - size / 2}px)`;
-    const anims = dots.map(({ d, size }) => {
-      const frames = Array.from({ length: 5 }, () => ({ transform: pos(size, rand(size * .25, W - size * .25), rand(size * .25, H - size * .25)) }));
-      return d.animate(frames, { duration: 3200, easing: "ease-in-out", fill: "forwards" });
-    });
+    (async () => {
+      await wait(500);
+      await typeInto(code, [
+        ["// birthday.js\n", "c"],
+        ["const ", "k"], ["monika = {\n  name: ", ""], ["\"Monika\"", "s"], [",\n  loves: [", ""],
+        ["\"painting\"", "s"], [", ", ""], ["\"shopping\"", "s"], [", ", ""], ["\"art\"", "s"], ["],\n};\n\n", ""],
+        ["function ", "k"], ["celebrate", "f"], ["(person) {\n  ", ""], ["return ", "k"],
+        ["`Happy Birthday, ${person.name}!`", "s"], [";\n}", ""],
+      ], 9);
+      caret.remove();
+      await wait(350);
 
-    // Stage 2: everything glides to the centre and merges into one circle that opens up onto the hero.
-    Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
-      hint.style.transition = "opacity .4s"; hint.style.opacity = 0;
-      return Promise.all(dots.map(({ d, size }, i) => {
-        const now = getComputedStyle(d).transform;
-        return d.animate(
-          [{ transform: now }, { transform: pos(size, cx, cy) + " scale(.5)" }],
-          { duration: 950, delay: i * 40, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" }
-        ).finished.catch(() => {});
-      }));
-    }).then(() => {
-      const big = document.createElement("div");
-      big.className = "dot";
-      big.style.cssText = `width:${base * .4}px;height:${base * .4}px;background:#ffbdce;transform:${pos(base * .4, cx, cy)};z-index:2`;
-      el.appendChild(big);
-      dots.forEach(({ d }) => d.style.opacity = 0);
-      const bs = base * .4, grow = Math.hypot(W, H) / bs * 1.05;
-      return big.animate(
-        [{ transform: pos(bs, cx, cy) + " scale(.6)" }, { transform: pos(bs, cx, cy) + " scale(" + grow + ")" }],
-        { duration: 800, easing: "cubic-bezier(.7,0,.3,1)", fill: "forwards" }
-      ).finished.catch(() => {});
-    }).then(() => {
+      const cmd = line('<span class="pr">$</span> ');
+      await typeInto(cmd, [["node birthday.js", ""]], 22);
+      caret.remove(); await wait(300);
+
+      const comp = line('<span class="dim">compiling 365 days of memories</span><span class="pbar"><i></i></span>');
+      await wait(60);
+      comp.querySelector("i").style.width = "100%";
+      if (skipped) comp.querySelector("i").style.transition = "none";
+      await wait(1000);
+      comp.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
+      await wait(280); line('<span class="ok">✓</span> baking cake 🎂');
+      await wait(300); line('<span class="ok">✓</span> deploying love → <span class="dim">monika.birthday</span>');
+      await wait(420);
+      const call = line('<span class="pr">&gt;</span> ');
+      await typeInto(call, [["celebrate(monika)", ""]], 30);
+      caret.remove(); await wait(380);
+      line('"Happy Birthday, Monika! 🎉"', "final");
+      await wait(1000);
+
       document.body.classList.remove("intro-on");
-      return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: "forwards" }).finished.catch(() => {});
-    }).then(done);
-
-    el.addEventListener("click", () => { anims.forEach(a => a.finish()); }, { once: true });
+      el.classList.add("exit");
+      setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 190), 500);
+      el.addEventListener("animationend", finish, { once: true });
+      setTimeout(finish, 1500); // safety net
+    })();
   })();
 })();

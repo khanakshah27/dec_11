@@ -1,5 +1,5 @@
 :root {
-  --cream: #fffaf2;
+  --cream: #fffcf6;
   --peach: #ffdcc8;
   --blush: #ffd1dc;
   --butter: #ffe9a8;
@@ -30,7 +30,7 @@ body { font-family: var(--sans); color: var(--ink); background: var(--cream); li
 .nav {
   position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 40;
   display: flex; gap: 2px; padding: 6px; border-radius: 999px;
-  background: rgba(255,250,242,.82); backdrop-filter: blur(12px);
+  background: rgba(255,252,246,.85); backdrop-filter: blur(12px);
   box-shadow: 0 10px 30px -14px rgba(47,62,78,.35); border: 1px solid rgba(255,111,129,.25);
   max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; transition: opacity .8s ease;
 }
@@ -40,7 +40,7 @@ body { font-family: var(--sans); color: var(--ink); background: var(--cream); li
 
 /* hero */
 .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 90px; overflow: hidden;
-  background: radial-gradient(60rem 40rem at 15% 10%, var(--peach) 0%, transparent 60%), radial-gradient(50rem 40rem at 95% 90%, var(--sky) 0%, transparent 60%), radial-gradient(40rem 30rem at 85% 5%, var(--blush) 0%, transparent 60%), var(--cream); }
+  background: radial-gradient(60rem 40rem at 15% 10%, rgba(255,220,200,.5) 0%, transparent 60%), radial-gradient(50rem 40rem at 95% 90%, rgba(196,228,246,.45) 0%, transparent 60%), radial-gradient(40rem 30rem at 85% 5%, rgba(255,209,220,.45) 0%, transparent 60%), var(--cream); }
 .hero-art { position: absolute; inset: 0; pointer-events: none; }
 .shape { position: absolute; opacity: .9; animation: morph 14s ease-in-out infinite, drift 11s ease-in-out infinite; }
 .sh1 { width: 340px; height: 340px; background: linear-gradient(135deg, var(--blush), var(--peach)); top: -80px; left: -90px; }
@@ -80,10 +80,10 @@ body:not(.intro-on) .swash path { stroke-dashoffset: 0; }
 /* sections */
 .section { padding: 110px 24px; max-width: 1100px; margin: 0 auto; text-align: center; }
 .section.band { max-width: none; }
-.band.sky { background: linear-gradient(180deg, #e8f5fc, var(--sky) 140%); }
-.band.warm { background: linear-gradient(135deg, var(--blush), var(--peach) 55%, var(--butter)); }
-.band.mint { background: linear-gradient(180deg, #ecf9f2, var(--mint) 140%); }
-.band.peach { background: linear-gradient(180deg, var(--cream), var(--peach) 120%); }
+.band.sky { background: rgba(196,228,246,.18); }
+.band.warm { background: linear-gradient(135deg, rgba(255,209,220,.32), rgba(255,233,168,.22)); }
+.band.mint { background: rgba(205,238,221,.22); }
+.band.peach { background: linear-gradient(180deg, transparent, rgba(255,220,200,.4)); }
 .kicker { font-family: var(--script); font-size: 1.9rem; color: var(--coral); }
 h2 { font-family: var(--serif); font-weight: 600; font-style: italic; font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 1.1; margin: 4px 0 10px; }
 .sub { color: var(--ink-soft); margin-bottom: 44px; max-width: 540px; margin-left: auto; margin-right: auto; }
@@ -134,7 +134,7 @@ h2 { font-family: var(--serif); font-weight: 600; font-style: italic; font-size:
 .controls { margin-top: 28px; }
 
 /* recipe */
-.recipe-card { max-width: 720px; margin: 0 auto; text-align: left; background: #fffdf8; border-radius: 10px; padding: 46px clamp(22px, 5vw, 56px); box-shadow: 0 30px 60px -30px rgba(47,62,78,.45); background-image: repeating-linear-gradient(transparent 0 35px, rgba(140,205,240,.22) 35px 36px); border-left: 8px solid var(--coral); position: relative; }
+.recipe-card { max-width: 720px; margin: 0 auto; text-align: left; background: #fff; border-radius: 10px; padding: 46px clamp(22px, 5vw, 56px); box-shadow: 0 30px 60px -30px rgba(47,62,78,.45); background-image: repeating-linear-gradient(transparent 0 35px, rgba(140,205,240,.22) 35px 36px); border-left: 8px solid var(--coral); position: relative; }
 .recipe-card::after { content: "✿"; position: absolute; top: -18px; right: 28px; font-size: 2.2rem; color: var(--sun); transform: rotate(14deg); }
 .recipe-card h2 { color: var(--coral-deep); text-align: center; }
 .recipe-card .meta { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); margin: 8px 0 28px; }
@@ -177,8 +177,8 @@ h2 { font-family: var(--serif); font-weight: 600; font-style: italic; font-size:
 .fbrush { position: absolute; left: 0; top: 0; pointer-events: none; transform-origin: 50% 100%; opacity: 0; z-index: 6; filter: drop-shadow(0 8px 6px rgba(47,62,78,.3)); overflow: visible; }
 
 /* receipt */
-.receipt { max-width: 380px; margin: 0 auto; background: #fffdf8; padding: 30px 26px 40px; font-family: 'Cutive Mono', monospace; text-align: left; color: #333; box-shadow: 0 24px 50px -26px rgba(47,62,78,.55); transform: rotate(-1deg); position: relative; }
-.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: linear-gradient(135deg, #fffdf8 50%, transparent 50%) 0 0 / 14px 10px, linear-gradient(225deg, #fffdf8 50%, transparent 50%) 0 0 / 14px 10px; }
+.receipt { max-width: 380px; margin: 0 auto; background: #fff; padding: 30px 26px 40px; font-family: 'Cutive Mono', monospace; text-align: left; color: #333; box-shadow: 0 24px 50px -26px rgba(47,62,78,.55); transform: rotate(-1deg); position: relative; }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: linear-gradient(135deg, #fff 50%, transparent 50%) 0 0 / 14px 10px, linear-gradient(225deg, #fff 50%, transparent 50%) 0 0 / 14px 10px; }
 .receipt h3 { text-align: center; font-size: 1.05rem; letter-spacing: .12em; margin-bottom: 4px; font-weight: 400; }
 .receipt .rule { border-top: 2px dashed #bbb; margin: 14px 0; }
 .receipt .row { display: flex; justify-content: space-between; gap: 14px; font-size: .88rem; margin: 6px 0; }
@@ -236,14 +236,34 @@ h2 { font-family: var(--serif); font-weight: 600; font-style: italic; font-size:
 .finale p { font-family: var(--serif); font-size: 1.5rem; font-style: italic; margin-top: 12px; }
 .finale .sign { font-family: var(--script); font-style: normal; font-size: 2.3rem; color: var(--coral); }
 
-.foot { text-align: center; padding: 38px 20px; background: var(--blush); color: var(--ink); font-family: var(--script); font-size: 1.7rem; }
+.foot { text-align: center; padding: 38px 20px; background: #ffeef2; color: var(--ink); font-family: var(--script); font-size: 1.7rem; }
 
-/* intro: drifting circles that gather into the greeting */
-.intro { position: fixed; inset: 0; z-index: 100; background: var(--cream); overflow: hidden; }
-.intro .dot { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; }
-.intro .hint { position: absolute; bottom: 36px; left: 0; right: 0; text-align: center; font-family: var(--script); font-size: 1.8rem; color: var(--coral-deep); opacity: .85; }
+/* intro: a pastel code editor that boots the birthday */
+.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: var(--cream);
+  background-image: radial-gradient(circle, rgba(47,62,78,.1) 1px, transparent 1.4px), radial-gradient(50rem 36rem at 12% 8%, rgba(255,209,220,.55), transparent 60%), radial-gradient(44rem 32rem at 92% 92%, rgba(196,228,246,.55), transparent 60%);
+  background-size: 24px 24px, auto, auto; cursor: pointer; }
+.intro.exit { animation: introOut .9s cubic-bezier(.6,0,.3,1) forwards; pointer-events: none; }
+@keyframes introOut { to { opacity: 0; transform: scale(1.08); filter: blur(10px); } }
+.win { width: min(720px, 94vw); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 50px 90px -34px rgba(47,62,78,.4), 0 0 0 1px rgba(47,62,78,.08); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: clamp(10.5px, 2.7vw, 15px); text-align: left; animation: winIn .7s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes winIn { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+.win-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #fff3ec; border-bottom: 1px solid rgba(47,62,78,.08); }
+.win-bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.win-bar i:nth-child(1) { background: var(--coral); } .win-bar i:nth-child(2) { background: var(--sun); } .win-bar i:nth-child(3) { background: var(--mint-deep); }
+.win-bar span { margin-left: 10px; color: var(--ink-soft); font-size: .85em; }
+.code, .term { margin: 0; padding: 18px 22px; white-space: pre-wrap; line-height: 1.75; color: var(--ink); font: inherit; }
+.code { min-height: 15.5em; }
+.term { border-top: 1px solid rgba(47,62,78,.08); background: #fbf8f2; min-height: 13.5em; }
+.code .k { color: var(--coral-deep); } .code .s { color: #2f9e77; } .code .f { color: #2b86c5; } .code .c { color: #8a99a8; font-style: italic; } .code .n { color: #b87400; }
+.term .dim { color: var(--ink-soft); } .term .ok { color: #2f9e77; } .term .pr { color: var(--coral-deep); }
+.term .final { color: var(--coral-deep); font-weight: 700; }
+.pbar { display: inline-block; width: 9em; height: .6em; background: rgba(47,62,78,.1); border-radius: 99px; vertical-align: .05em; overflow: hidden; margin: 0 .5em; }
+.pbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--coral), var(--sun), var(--mint-deep), var(--sky-deep)); border-radius: 99px; transition: width .9s cubic-bezier(.4,0,.2,1); }
+.caret { display: inline-block; width: .6em; height: 1.15em; background: var(--coral); vertical-align: -.2em; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.intro .hint { position: absolute; bottom: 30px; left: 0; right: 0; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--ink-soft); opacity: .8; }
 body.intro-on { overflow: hidden; }
 body.intro-on .nav { opacity: 0; }
+.nav { transition: opacity .8s ease; }
 .hero .eyebrow, .hero .hb, .hero .who, .hero .lede, .hero .btn, .hero .scroll, .badge { transition: opacity 1s ease, transform 1s cubic-bezier(.2,.8,.2,1); }
 body.intro-on .hero .eyebrow, body.intro-on .hero .hb, body.intro-on .hero .lede, body.intro-on .hero .btn, body.intro-on .hero .scroll { opacity: 0; transform: translateY(26px) scale(.97); }
 body.intro-on .hero .who { opacity: 0; transform: translateY(26px) rotate(-3deg) scale(.97); }
