@@ -11,34 +11,6 @@
   $("who").textContent = C.name;
   $("lede").textContent = C.hero.line;
 
-  function nextBirthday(now) {
-    const { month, day } = C.birthday;
-    let d = new Date(now.getFullYear(), month - 1, day);
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (d < startOfToday) d = new Date(now.getFullYear() + 1, month - 1, day);
-    return d;
-  }
-
-  function tick() {
-    const now = new Date();
-    const target = nextBirthday(now);
-    const box = $("countdown");
-    if (target.getMonth() === now.getMonth() && target.getDate() === now.getDate()) {
-      box.innerHTML = `<span class="today">It's today! 🎉</span>`;
-      return;
-    }
-    const diff = target - now;
-    const parts = [
-      [Math.floor(diff / 864e5), "days"],
-      [Math.floor(diff / 36e5) % 24, "hours"],
-      [Math.floor(diff / 6e4) % 60, "mins"],
-      [Math.floor(diff / 1e3) % 60, "secs"],
-    ];
-    box.innerHTML = parts.map(([n, l]) => `<div class="unit"><b>${n}</b><small>${l}</small></div>`).join("");
-  }
-  tick();
-  setInterval(tick, 1000);
-
   // ---------- confetti ----------
   const cv = $("confetti"), ctx = cv.getContext("2d");
   let pieces = [], raf = null;
@@ -167,26 +139,61 @@
   $("letterClose").onclick = () => lm.hidden = true;
   lm.addEventListener("click", e => { if (e.target === lm) lm.hidden = true; });
 
-  // ---------- story ----------
-  $("storyTitle").textContent = C.story.title;
-  $("timeline").innerHTML = C.story.chapters.map(c =>
-    `<li class="reveal"><div class="when">${esc(c.when)}</div><p>${esc(c.text)}</p></li>`).join("");
-
   // ---------- cake ----------
   $("cakeTitle").textContent = C.cake.title;
   $("cakeSub").textContent = C.cake.sub;
-  let lit = C.candles;
-  for (let i = 0; i < C.candles; i++) {
-    const c = document.createElement("button");
-    c.className = "candle";
-    c.setAttribute("aria-label", "Blow out candle " + (i + 1));
-    c.onclick = () => {
-      if (c.classList.contains("out")) return;
-      c.classList.add("out"); lit--;
-      if (lit === 0) finish();
-    };
-    $("candles").appendChild(c);
+
+  function cakeSVG(n) {
+    const span = Math.min(150, 34 * (n - 1)), x0 = 160 - span / 2;
+    const candles = Array.from({ length: n }, (_, i) => {
+      const x = n === 1 ? 160 : x0 + (span / (n - 1)) * i;
+      const col = ["#f4b942", "#8fb6d9", "#d9577a", "#a7c4a0"][i % 4];
+      return `<g class="candle-g" data-i="${i}" role="button" tabindex="0" aria-label="Blow out candle ${i + 1}">
+        <rect x="${x - 16}" y="30" width="32" height="90" fill="transparent"/>
+        <rect class="stick" x="${x - 4.5}" y="68" width="9" height="46" rx="3" fill="#fff" stroke="${col}" stroke-width="2"/>
+        <path d="M${x - 4.5} 80 l9 -6 M${x - 4.5} 92 l9 -6 M${x - 4.5} 104 l9 -6" stroke="${col}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M${x} 68 v-5" stroke="#3b1d3a" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse class="glow" cx="${x}" cy="52" rx="20" ry="22" fill="#fde9a0" opacity=".4"/>
+        <path class="flame" d="M${x} 36 C${x + 11} 49 ${x + 9} 63 ${x} 63 C${x - 9} 63 ${x - 11} 49 ${x} 36Z" fill="#f4b942"/>
+        <path class="flame" d="M${x} 48 C${x + 5} 55 ${x + 4} 62 ${x} 62 C${x - 4} 62 ${x - 5} 55 ${x} 48Z" fill="#fff6c8"/>
+        <circle class="smoke" cx="${x}" cy="56" r="5" fill="#b9b2b6"/>
+      </g>`;
+    }).join("");
+    return `<svg viewBox="0 0 320 330" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="160" cy="312" rx="150" ry="14" fill="#3b1d3a" opacity=".16"/>
+      <ellipse cx="160" cy="300" rx="146" ry="16" fill="#fff"/><ellipse cx="160" cy="297" rx="146" ry="14" fill="#fbd9d0"/>
+      <g class="bob">
+        <!-- bottom tier -->
+        <rect x="42" y="214" width="236" height="84" rx="22" fill="#f6c9c1"/>
+        <path d="M42 236 Q42 214 64 214 H256 Q278 214 278 236 V240 Q268 262 256 240 Q244 270 230 240 Q216 262 204 240 Q190 270 176 240 Q162 262 150 240 Q136 270 122 240 Q108 262 96 240 Q84 268 70 240 Q56 258 42 240Z" fill="#d9577a"/>
+        <circle cx="62" cy="272" r="3" fill="#fff"/><circle cx="96" cy="284" r="3" fill="#f4b942"/><circle cx="238" cy="276" r="3" fill="#fff"/><circle cx="262" cy="286" r="3" fill="#a7c4a0"/><circle cx="212" cy="288" r="3" fill="#f4b942"/>
+        <!-- kawaii face -->
+        <ellipse cx="132" cy="268" rx="4.4" ry="5.6" fill="#3b1d3a"/><ellipse cx="188" cy="268" rx="4.4" ry="5.6" fill="#3b1d3a"/>
+        <circle cx="133.6" cy="266" r="1.5" fill="#fff"/><circle cx="189.6" cy="266" r="1.5" fill="#fff"/>
+        <ellipse cx="116" cy="278" rx="9" ry="5.5" fill="#f08aa6" opacity=".75"/><ellipse cx="204" cy="278" rx="9" ry="5.5" fill="#f08aa6" opacity=".75"/>
+        <path d="M152 277 Q160 287 168 277" fill="none" stroke="#3b1d3a" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- top tier -->
+        <rect x="78" y="142" width="164" height="80" rx="20" fill="#fde4ea" stroke="#f1b9c8" stroke-width="2"/>
+        <path d="M78 162 Q78 142 98 142 H222 Q242 142 242 162 V166 Q232 190 220 166 Q208 194 196 166 Q184 188 172 166 Q160 196 148 166 Q136 188 124 166 Q112 192 100 166 Q90 186 78 166Z" fill="#f4b942"/>
+        <circle cx="108" cy="204" r="3" fill="#d9577a"/><circle cx="140" cy="212" r="3" fill="#a7c4a0"/><circle cx="182" cy="206" r="3" fill="#d9577a"/><circle cx="214" cy="212" r="3" fill="#8fb6d9"/>
+        <path d="M118 188 q4 -7 8 0 q4 -7 8 0 q-8 10 -16 0Z" fill="#d9577a"/><path d="M186 188 q4 -7 8 0 q4 -7 8 0 q-8 10 -16 0Z" fill="#d9577a"/>
+        <!-- little bow on top -->
+        <path d="M160 142 q-18 -14 -18 -2 q0 10 18 2 q18 8 18 -2 q0 -12 -18 2Z" fill="#d9577a" opacity=".0"/>
+        ${candles}
+      </g>
+    </svg>`;
   }
+  $("cakeArt").innerHTML = cakeSVG(C.candles);
+  let lit = C.candles;
+  function blow(g) {
+    if (g.classList.contains("out")) return;
+    g.classList.add("out"); lit--;
+    if (lit === 0) finish();
+  }
+  document.querySelectorAll(".candle-g").forEach(g => {
+    g.addEventListener("click", () => blow(g));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); blow(g); } });
+  });
   function finish() {
     $("wish").textContent = C.cake.done;
     $("finaleHead").textContent = `${C.finale.heading}, ${C.name}!`;
@@ -220,4 +227,69 @@
     el.style.transitionDelay = (i % 4) * 80 + "ms";
     io.observe(el);
   });
+
+  // ---------- intro: circles drift around, then gather into the greeting ----------
+  (function intro() {
+    const el = $("intro");
+    const done = () => {
+      document.body.classList.remove("intro-on");
+      el.remove();
+    };
+    if (reduceMotion) { done(); return; }
+
+    const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
+    const palette = ["#d9577a", "#f4b942", "#a7c4a0", "#fbd9d0", "#8fb6d9", "#3b1d3a", "#f6c9c1"];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const dots = palette.map((color, i) => {
+      const size = rnd(70, 170) * (W < 600 ? .6 : 1);
+      const d = document.createElement("div");
+      d.className = "dot";
+      d.style.cssText = `width:${size}px;height:${size}px;background:${color};opacity:.9`;
+      el.appendChild(d);
+      return { d, size, color };
+    });
+    const hint = document.createElement("p");
+    hint.className = "hint"; hint.textContent = "something lovely is coming…";
+    el.appendChild(hint);
+
+    const pos = (size, x, y) => `translate(${x - size / 2}px, ${y - size / 2}px)`;
+    const anims = dots.map(({ d, size }) => {
+      const pts = Array.from({ length: 4 }, () => [rnd(0, W), rnd(0, H)]);
+      const frames = [
+        { transform: pos(size, rnd(0, W), rnd(0, H)) },
+        ...pts.map(([x, y]) => ({ transform: pos(size, x, y) })),
+      ];
+      return d.animate(frames, { duration: 3200, easing: "ease-in-out", fill: "forwards" });
+    });
+
+    // Stage 2: everything glides to the centre and merges into one blush circle that opens up onto the hero.
+    Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+      hint.style.transition = "opacity .4s"; hint.style.opacity = 0;
+      const gather = dots.map(({ d, size }, i) => {
+        const cur = getComputedStyle(d).transform;
+        return d.animate(
+          [{ transform: cur }, { transform: pos(size, cx, cy) + " scale(.55)" }],
+          { duration: 950, delay: i * 40, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" }
+        ).finished.catch(() => {});
+      });
+      return Promise.all(gather);
+    }).then(() => {
+      const big = document.createElement("div");
+      big.className = "dot";
+      big.style.cssText = `width:200px;height:200px;background:#fbd9d0;transform:${pos(200, cx, cy)};z-index:2`;
+      el.appendChild(big);
+      dots.forEach(({ d }) => d.style.opacity = 0);
+      const grow = Math.hypot(W, H) / 100;
+      return big.animate(
+        [{ transform: pos(200, cx, cy) + " scale(.5)" }, { transform: pos(200, cx, cy) + " scale(" + grow + ")" }],
+        { duration: 800, easing: "cubic-bezier(.7,0,.3,1)", fill: "forwards" }
+      ).finished.catch(() => {});
+    }).then(() => {
+      document.body.classList.remove("intro-on");
+      return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: "forwards" }).finished.catch(() => {});
+    }).then(done);
+
+    // Tap to skip.
+    el.addEventListener("click", () => { anims.forEach(a => a.finish()); }, { once: true });
+  })();
 })();

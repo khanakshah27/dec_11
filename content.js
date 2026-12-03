@@ -15,7 +15,6 @@ window.CONTENT = {
   // Photo album. Put images in /photos and list them here.
   // If a file is missing, a pretty placeholder shows instead.
   photos: [
-    { src: "photos/01.jpg", caption: "Where it all began" },
     { src: "photos/02.jpg", caption: "That smile, always" },
     { src: "photos/03.jpg", caption: "Our favourite trip" },
     { src: "photos/04.jpg", caption: "Chai & chatter" },
@@ -66,21 +65,10 @@ window.CONTENT = {
     items: [
       { tag: "you need a smile", text: "Remember: you raised people who think you hung the moon. We were right." },
       { tag: "you feel tired", text: "Put your feet up. The world can wait ten minutes. We've got dinner tonight." },
-      { tag: "you need a creative spark", text: "Pick up a brush. Your hands have made the world around us more beautiful for years. The canvas is waiting." },
+      { tag: "you need a spark", text: "Pick up a brush. Your hands have made the world around us more beautiful for years. The canvas is waiting." },
       { tag: "you deserve a treat", text: "Go shopping. Buy the thing. No guilt, no explanations. Consider this a permission slip from your favourite kid." },
       { tag: "you miss me", text: "I'm only a call away, and I'm always carrying your voice in my head. Usually reminding me to wear a jacket." },
       { tag: "you doubt yourself", text: "Everything good in me started with you. Doubt that, I dare you." },
-    ],
-  },
-
-  story: {
-    title: "Your Story, So Far",
-    chapters: [
-      { when: "Once upon a time", text: "A girl with big dreams and bigger laughter." },
-      { when: "Chapter two", text: "She became someone's whole world." },
-      { when: "Chapter three", text: "She built a home out of love, chai and stubborn hope." },
-      { when: "All along", text: "She painted, she collected beautiful things, and she taught us to see colour everywhere." },
-      { when: "Today", text: "Still the heart of everything. And the best chapters are ahead." },
     ],
   },
 

@@ -8,10 +8,11 @@
   <meta name="theme-color" content="#fff6ec">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=Parisienne&family=Cutive+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="intro-on">
+  <div class="intro" id="intro" aria-hidden="true"></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
   <nav class="nav" id="nav" aria-label="Sections">
@@ -21,7 +22,6 @@
     <a href="#palette">Palette</a>
     <a href="#receipt">Receipt</a>
     <a href="#letters">Letters</a>
-    <a href="#story">Story</a>
     <a href="#cake">Cake</a>
   </nav>
 
@@ -30,7 +30,6 @@
     <p class="eyebrow" id="eyebrow"></p>
     <h1><span class="hb">Happy Birthday</span><span class="who" id="who"></span></h1>
     <p class="lede" id="lede"></p>
-    <div class="countdown" id="countdown" aria-live="polite"></div>
     <button class="btn" id="partyBtn">Let's party 🎉</button>
     <a class="scroll" href="#album" aria-label="Scroll down">↓</a>
   </header>
@@ -76,20 +75,11 @@
       <div class="envelopes" id="envelopes"></div>
     </section>
 
-    <section id="story" class="section tinted">
-      <p class="kicker">Chapter seven</p>
-      <h2 id="storyTitle"></h2>
-      <ol class="timeline" id="timeline"></ol>
-    </section>
-
     <section id="cake" class="section cake-section">
       <p class="kicker">The finale</p>
       <h2 id="cakeTitle"></h2>
       <p class="sub" id="cakeSub"></p>
-      <div class="cake" id="cake" aria-label="Birthday cake">
-        <div class="candles" id="candles"></div>
-        <div class="tier t1"></div><div class="tier t2"></div><div class="plate"></div>
-      </div>
+      <div class="cake" id="cakeArt" aria-label="Birthday cake"></div>
       <p class="wish" id="wish" aria-live="polite"></p>
       <div class="finale" id="finale" hidden>
         <h3 id="finaleHead"></h3>
@@ -99,7 +89,7 @@
     </section>
   </main>
 
-  <footer class="foot">Made with ♥ on a laptop, for the best person I know.</footer>
+  <footer class="foot">Made with ♥, for the best person I know.</footer>
 
   <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
     <button class="lb-close" id="lbClose" aria-label="Close">×</button>
