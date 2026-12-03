@@ -2,7 +2,7 @@
 // Replace the sample text with real memories, and drop photos into the /photos folder.
 
 window.CONTENT = {
-  name: "Monika",             // how you address her
+  name: "Mumma",             // how you address her
   from: "Khanak",              // who the site is from
   birthday: { month: 12, day: 11 },
   candles: 5,                  // number of candles on the cake (not her age, unless you want it to be!)
@@ -24,7 +24,7 @@ window.CONTENT = {
   ],
 
   wrapped: {
-    title: "Monika, Wrapped",
+    title: "Mumma, Wrapped",
     sub: "Your year in numbers (we counted, mostly).",
     stats: [
       { n: 365, label: "days you worried about us anyway" },
@@ -49,7 +49,7 @@ window.CONTENT = {
   cake: {
     title: "Make a Wish",
     sub: "Blow out every candle. (Tap them!)",
-    done: "Wish granted. Happy Birthday, Monika 🎂",
+    done: "Wish granted. Happy Birthday, Mumma 🎂",
   },
 
   finale: {
@@ -61,7 +61,7 @@ window.CONTENT = {
   receipt: {
     title: "The Birthday Receipt",
     sub: "Because shopping is a love language.",
-    store: "MONIKA'S FAVOURITE STORE",
+    store: "MUMMA'S FAVOURITE STORE",
     items: [
       ["1× Lifetime of patience", "priceless"],
       ["2× Hugs, extra tight", "free"],
@@ -78,12 +78,12 @@ window.CONTENT = {
     title: "The Painting",
     sub: "Every artist deserves a portrait. Press the brush and watch it come alive.",
     // Put her picture in the /images folder. The first one that exists is used.
-    images: ["images/monika.jpg", "images/monika.jpeg", "images/monika.png"],
-    signature: "for Monika, with love",
+    images: ["images/mumma.jpg", "images/mumma.jpeg", "images/mumma.png", "images/monika.jpg", "images/monika.jpeg", "images/monika.png"],
+    signature: "for Mumma, with love",
   },
 
   palette: {
-    title: "Monika's Palette",
+    title: "Mumma's Palette",
     sub: "If your love were colours.",
     swatches: [
       { color: "#ff6f81", name: "Coral", text: "Your warmth, the first colour of home." },
