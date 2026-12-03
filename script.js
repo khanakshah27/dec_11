@@ -74,7 +74,7 @@
   const grid = $("albumGrid");
   C.photos.forEach((p, i) => {
     const w = document.createElement("div");
-    w.className = "pw reveal";
+    w.className = "pw reveal"; w.dataset.anim = "pop"; w.style.setProperty("--rot", (i % 2 ? 8 : -8) + "deg");
     const b = document.createElement("button");
     b.className = "polaroid";
     b.innerHTML = `<div class="ph placeholder"><span>${esc(p.caption)}</span></div><div class="cap">${esc(p.caption)}</div>`;
@@ -292,21 +292,11 @@
     if (es[0].isIntersecting && !painted) { setTimeout(() => { if (!painted) paint(); }, 600); o.disconnect(); }
   }, { threshold: .55 }).observe(board);
 
-  // ---------- recipe ----------
-  const R = C.recipe;
-  $("recipeCard").innerHTML = `
-    <h2>${esc(R.title)}</h2>
-    <div class="meta"><span>${esc(R.serves)}</span><span>${esc(R.time)}</span></div>
-    <h3>Ingredients</h3><ul>${R.ingredients.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
-    <h3>Method</h3><ol>${R.method.map(i => `<li>${esc(i)}</li>`).join("")}</ol>
-    <p class="note">${esc(R.note)}</p>`;
-  $("recipeCard").classList.add("reveal");
-
   // ---------- wrapped ----------
   $("wrappedTitle").textContent = C.wrapped.title;
   $("wrappedSub").textContent = C.wrapped.sub;
   $("stats").innerHTML = C.wrapped.stats.map(s =>
-    `<div class="stat reveal"><b data-n="${Number(s.n)}">0</b><span>${esc(s.label)}</span></div>`).join("");
+    `<div class="stat reveal" data-anim="flip"><b data-n="${Number(s.n)}">0</b><span>${esc(s.label)}</span></div>`).join("");
 
   function countUp(el) {
     const n = +el.dataset.n, dur = reduceMotion ? 0 : 1400, t0 = performance.now();
@@ -341,9 +331,10 @@
     b.setAttribute("aria-label", `${w.name}: tap to read`);
     b.innerHTML = bottleSVG(w);
     b.addEventListener("click", () => writeWith(i, b));
-    bottlesEl.appendChild(b);
+    const wrap = document.createElement("div");
+    wrap.className = "bw reveal"; wrap.dataset.anim = "drop";
+    wrap.appendChild(b); bottlesEl.appendChild(wrap);
   });
-  stage.classList.add("reveal");
 
   let swishAnims = [], swishTok = 0;
   const swashPath = wSwash.querySelector("path");
@@ -411,9 +402,9 @@
   $("lettersTitle").textContent = C.letters.title;
   $("lettersSub").textContent = C.letters.sub;
   const envs = $("envelopes");
-  C.letters.items.forEach(it => {
+  C.letters.items.forEach((it, i) => {
     const b = document.createElement("button");
-    b.className = "env reveal";
+    b.className = "env reveal"; b.dataset.anim = i % 2 ? "flyr" : "flyl";
     b.innerHTML = `<span>${esc(it.tag)}</span>`;
     b.onclick = () => {
       $("letterTag").textContent = "Open when " + it.tag + "…";
@@ -506,127 +497,186 @@
       io.unobserve(en.target);
     });
   }, { threshold: .15 });
-  document.querySelectorAll(".reveal").forEach((el, i) => {
+  document.querySelectorAll(".reveal:not([data-anim=\"print\"])").forEach((el, i) => {
     el.style.transitionDelay = (i % 4) * 80 + "ms";
     io.observe(el);
   });
 
-  // ---------- intro: particles flow on a noise field, then spring into the greeting ----------
+  // ---------- motion: varied entrances, doodles, parallax, scroll-lit lines, nav highlight ----------
+  (function motion() {
+    // Headings arrive word by word.
+    document.querySelectorAll("section h2").forEach(h => {
+      const words = h.textContent.trim().split(/\s+/);
+      h.setAttribute("aria-label", h.textContent.trim());
+      h.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true"><span style="transition-delay:${i * 80}ms">${esc(w)}</span></span>`).join(" ");
+    });
+    const headIO = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add("in"); headIO.unobserve(en.target); }
+    }), { threshold: .4 });
+    document.querySelectorAll(".kicker").forEach(k => { k.innerHTML = `<span>${k.innerHTML}</span>`; });
+    document.querySelectorAll("section h2, .kicker").forEach(n => headIO.observe(n));
+    // The receipt "prints" via a clip-path, so watch its unclipped slot instead of the receipt itself.
+    const slotIO = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) { en.target.firstElementChild.classList.add("in"); slotIO.unobserve(en.target); }
+    }), { threshold: .2 });
+    document.querySelectorAll(".receipt-slot").forEach(n => slotIO.observe(n));
+
+    // Hand-drawn doodles that drift at different speeds as you scroll.
+    const D = {
+      flower: c => `<g fill="${c}"><circle cx="50" cy="24" r="17"/><circle cx="76" cy="43" r="17"/><circle cx="66" cy="74" r="17"/><circle cx="34" cy="74" r="17"/><circle cx="24" cy="43" r="17"/></g><circle cx="50" cy="52" r="13" fill="#ffd76a"/>`,
+      star: c => `<path d="M50 4 C54 34 66 46 96 50 C66 54 54 66 50 96 C46 66 34 54 4 50 C34 46 46 34 50 4Z" fill="${c}"/>`,
+      ring: c => `<circle cx="50" cy="50" r="38" fill="none" stroke="${c}" stroke-width="10"/>`,
+      squiggle: c => `<path d="M6 60 C20 20 34 20 48 50 S76 80 94 40" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`,
+      heart: c => `<path d="M50 88 C10 60 14 22 36 22 C44 22 48 28 50 32 C52 28 56 22 64 22 C86 22 90 60 50 88Z" fill="${c}"/>`,
+    };
+    const DECO = {
+      album: [["flower", "#ffb3c6", 110, 3, 6, .10], ["star", "#ffd76a", 70, 90, 14, -.14], ["squiggle", "#8ccdf0", 120, 90, 62, .08], ["ring", "#9fd8bd", 80, 2, 72, -.10]],
+      studio: [["star", "#ff8fa3", 64, 5, 12, -.12], ["flower", "#ffd76a", 100, 88, 8, .12], ["heart", "#ffb3c6", 60, 92, 70, -.10], ["squiggle", "#ffffff", 110, 3, 78, .10]],
+      wrapped: [["ring", "#ffffff", 90, 4, 10, .12], ["flower", "#ffffff", 120, 89, 68, -.10], ["star", "#ff6f81", 50, 92, 12, .14]],
+      palette: [["squiggle", "#ffb3c6", 130, 2, 14, .10], ["star", "#ffd76a", 60, 92, 10, -.12], ["flower", "#8ccdf0", 100, 89, 72, .10], ["heart", "#9fd8bd", 54, 4, 76, -.10]],
+      receipt: [["flower", "#9fd8bd", 110, 5, 10, -.10], ["ring", "#ffb3c6", 80, 90, 18, .12], ["star", "#ffd76a", 56, 92, 72, -.12]],
+      letters: [["heart", "#ff8fa3", 60, 4, 12, .12], ["flower", "#ffd76a", 100, 89, 10, -.10], ["squiggle", "#8ccdf0", 110, 90, 68, .10], ["star", "#9fd8bd", 56, 3, 74, -.12]],
+      cake: [["star", "#ffd76a", 70, 6, 10, .12], ["flower", "#ff8fa3", 120, 88, 16, -.10], ["ring", "#8ccdf0", 80, 4, 66, -.12], ["heart", "#ffb3c6", 64, 92, 72, .10]],
+    };
+    const small = innerWidth < 600;
+    Object.entries(DECO).forEach(([id, items]) => {
+      const sec = $(id); if (!sec) return;
+      const deco = document.createElement("div"); deco.className = "deco"; deco.setAttribute("aria-hidden", "true");
+      items.forEach(([type, color, size, left, top, speed], i) => {
+        const d = document.createElement("span"), px = size * (small ? .55 : 1);
+        d.className = "doodle"; d.dataset.speed = speed;
+        d.style.cssText = `width:${px}px;height:${px}px;left:${left}%;top:${top}%;--spin:${40 + i * 13}s;animation-direction:${i % 2 ? "reverse" : "normal"};opacity:${small ? .5 : .75}`;
+        d.innerHTML = `<svg viewBox="0 0 100 100">${D[type](color)}</svg>`;
+        deco.appendChild(d);
+      });
+      sec.prepend(deco);
+    });
+    document.querySelectorAll(".shape").forEach((s, i) => { s.dataset.speed = [.15, -.12, .22, -.2][i] || 0; });
+
+    // Interlude lines light up word by word as you scroll.
+    const scrubs = [...document.querySelectorAll(".scrub")].map(p => {
+      const parts = (C.interludes[+p.dataset.scrub] || "").split(/\s+/);
+      p.innerHTML = parts.map(w => {
+        const hl = /^\*.*\*[.,!?]*$/.test(w);
+        const clean = w.replace(/\*/g, "");
+        return `<span class="sw${hl ? " hl" : ""}">${esc(clean)}</span>`;
+      }).join(" ");
+      return { p, words: [...p.querySelectorAll(".sw")] };
+    });
+
+    // One scroll loop drives parallax, the lit-up lines, and the ribbons' speed and lean.
+    const par = [...document.querySelectorAll(".doodle, .shape")];
+    const ribbons = [...document.querySelectorAll(".ribbon")], tracks = [...document.querySelectorAll(".ribbon .track")];
+    let lastY = scrollY, vel = 0, queued = false;
+    function update() {
+      queued = false;
+      const vh = innerHeight;
+      for (const el of par) {
+        const r = el.parentElement.getBoundingClientRect();
+        el.style.translate = `0 ${((r.top + r.height / 2 - vh / 2) * +el.dataset.speed).toFixed(1)}px`;
+      }
+      for (const { p, words } of scrubs) {
+        const r = p.getBoundingClientRect(), prog = Math.min(1, Math.max(0, (vh * .85 - r.top) / (vh * .5)));
+        words.forEach((w, i) => { w.style.opacity = (.15 + .85 * Math.min(1, Math.max(0, prog * (words.length + 2) - i))).toFixed(3); });
+      }
+      vel += ((scrollY - lastY) - vel) * .25; lastY = scrollY;
+      const skew = Math.max(-9, Math.min(9, -vel * .2)), rate = 1 + Math.min(9, Math.abs(vel) * .4);
+      ribbons.forEach(r => r.style.setProperty("--sk", skew.toFixed(2) + "deg"));
+      tracks.forEach(t => { const a = t.getAnimations()[0]; if (a) a.updatePlaybackRate(rate); });
+      if (Math.abs(vel) > .05) schedule();
+    }
+    function schedule() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    update();
+
+    // Highlight the nav link for the section in view.
+    const links = new Map([...document.querySelectorAll(".nav a")].map(a => [a.getAttribute("href").slice(1), a]));
+    const spy = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(a => a.classList.remove("active"));
+      const a = links.get(en.target.id); if (a) a.classList.add("active");
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    links.forEach((_, id) => { const s = $(id); if (s) spy.observe(s); });
+  })();
+
+  // ---------- intro: broad brushstrokes paint the screen, a line appears, then the paint wipes away ----------
   (function intro() {
     const el = $("intro");
     const finish = () => { document.body.classList.remove("intro-on"); el.remove(); };
     const cvs = document.createElement("canvas"), g = cvs.getContext("2d");
     if (reduceMotion || !g) { finish(); return; }
 
-    const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight, TAU = Math.PI * 2;
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
     cvs.width = W * dpr; cvs.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const meta = document.createElement("div");
-    meta.className = "meta"; meta.innerHTML = "<span>loading joy&hellip;</span><b>0%</b>";
-    el.append(cvs, meta);
-    const pctEl = meta.querySelector("b");
+    const text = document.createElement("div");
+    text.className = "in-text";
+    text.innerHTML = `<div class="ln in-eyebrow"><span>${esc(C.hero.eyebrow)}</span></div>
+      <div class="ln in-title"><span>Painted with love,</span></div>
+      <div class="ln in-script"><span>for ${esc(C.name)}</span></div>`;
+    const hint = document.createElement("p");
+    hint.className = "hint"; hint.textContent = "tap to skip";
+    el.append(cvs, text, hint);
 
     let skip = false;
     el.addEventListener("click", () => { skip = true; });
     addEventListener("keydown", () => { skip = true; }, { once: true });
-    let mx = -9999, my = -9999;
-    const onMove = e => { mx = e.clientX; my = e.clientY; };
-    addEventListener("pointermove", onMove);
 
-    const fontsReady = Promise.race([
-      Promise.all([document.fonts.load('italic 500 100px "Cormorant Garamond"'), document.fonts.load("100px Parisienne")]),
-      new Promise(r => setTimeout(r, 1500)),
-    ]);
-    fontsReady.catch(() => {}).then(start);
-
-    function start() {
-      // 1. Sample the real headline so the particles land exactly where the page's own text will be.
-      const hb = document.querySelector(".hb"), who = $("who");
-      const centre = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-      const font = e => { const c = getComputedStyle(e); return `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; };
-      const off = document.createElement("canvas"); off.width = W; off.height = H;
-      const o = off.getContext("2d", { willReadFrequently: true });
-      o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#000";
-      const sample = (draw, line, step) => {
-        o.clearRect(0, 0, W, H); draw();
-        const d = o.getImageData(0, 0, W, H).data, pts = [];
-        for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 128) pts.push({ x, y, line });
-        return pts;
+    // A flat brush is a stack of thin bands that start and stop at slightly different moments,
+    // which gives each stroke its bristly, combed edge.
+    const ROWS = H > 760 ? 6 : 5, K = 16;
+    const HSL = [[345, 100, 85], [22, 100, 85], [46, 100, 77], [152, 52, 79], [200, 80, 83], [336, 100, 90]];
+    const rows = Array.from({ length: ROWS }, (_, i) => {
+      const rowH = H / ROWS, yc = (i + .5) * rowH, hh = rowH * .68, bh = hh * 2 / K, [hue, sat, lig] = HSL[i % HSL.length];
+      return {
+        dir: i % 2 ? -1 : 1, hue, sat, hh, yc, phase: Math.random() * 6,
+        bands: Array.from({ length: K }, (_, k) => ({
+          y: yc - hh + (k + .5) * bh, lag: Math.random() * .14, l: lig + (Math.random() - .5) * 8,
+          w: bh * (1.2 + Math.random() * .4), off: (Math.random() - .5) * hh * .05,
+        })),
       };
-      const drawLines = step => [
-        ...sample(() => { o.font = font(hb); const [x, y] = centre(hb); o.fillText("Happy Birthday", x, y); }, 0, step),
-        ...sample(() => { o.save(); const [x, y] = centre(who); o.translate(x, y); o.rotate(-3 * Math.PI / 180); o.font = font(who); o.fillText(C.name, 0, 0); o.restore(); }, 1, step),
-      ];
-      const want = W < 600 ? 2300 : 4400;
-      let step = 3, pts = drawLines(step);
-      if (pts.length > want * 1.5) { step = 4; pts = drawLines(step); }
-      else if (pts.length < want * .65) { step = 2; pts = drawLines(step); }
-      for (let i = pts.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
-      pts = pts.slice(0, want);
+    });
+    const clamp01 = u => Math.min(1, Math.max(0, u));
+    const outCubic = u => 1 - Math.pow(1 - clamp01(u), 3);
+    const inOut = u => { u = clamp01(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+    const wave = (r, x) => Math.sin(x * .0042 + r.phase) * r.hh * .2 + Math.sin(x * .012 + r.phase * 2) * r.hh * .05;
+    const SPAN = W + 80, STEP = 14 / SPAN;
 
-      // 2. Particles.
-      const FLOW = [[255, 111, 129], [255, 190, 70], [110, 200, 160], [110, 190, 235], [255, 150, 180], [255, 170, 130]];
-      const INK = [47, 62, 78], CORAL = [255, 111, 129];
-      const ps = pts.map(t => ({
-        x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, tx: t.x, ty: t.y,
-        s: .6 + Math.random() * .9, r: 1 + Math.random() * .9, delay: Math.random() * .8,
-        c: FLOW[(Math.random() * FLOW.length) | 0], to: t.line ? CORAL : INK, bx: 0, by: 0,
-      }));
-
-      const T_FLOW = 2.1, T_FORM = 2.3, T_HOLD = .9;
-      const t0 = performance.now(); let phase = "flow", tPhase = 0;
-      const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-
-      function toBurst(t) {
-        phase = "burst"; tPhase = t;
-        document.body.classList.remove("intro-on");
-        el.classList.add("burst");
-        const cx = W / 2, cy = H / 2;
-        ps.forEach(p => {
-          const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1, sp = 3 + Math.random() * 10;
-          p.bx = dx / d * sp + (Math.random() - .5) * 3; p.by = dy / d * sp - 1.5 - Math.random() * 3;
-        });
-        setTimeout(() => burst(innerWidth / 2, innerHeight * .3, 130), 250);
-      }
-
-      function frame(now) {
-        const t = (now - t0) / 1000;
-        if (skip && phase !== "burst") toBurst(t);
-        if (phase === "flow" && t >= T_FLOW) { phase = "form"; tPhase = t; }
-        else if (phase === "form" && t - tPhase >= T_FORM) { phase = "hold"; tPhase = t; }
-        else if (phase === "hold" && t - tPhase >= T_HOLD) toBurst(t);
-        const tp = t - tPhase;
-        pctEl.textContent = Math.min(100, Math.round(t / (T_FLOW + T_FORM + T_HOLD) * 100)) + "%";
-
-        g.globalCompositeOperation = "destination-out";
-        g.fillStyle = `rgba(0,0,0,${phase === "flow" ? .13 : phase === "form" ? .32 : 1})`;
-        g.fillRect(0, 0, W, H);
-        g.globalCompositeOperation = "source-over";
-        g.globalAlpha = phase === "burst" ? Math.max(0, 1 - tp / 1.05) : 1;
-
-        const mix = phase === "form" ? ease(Math.min(1, tp / T_FORM)) : phase === "flow" ? 0 : 1;
-        for (const p of ps) {
-          if (phase === "burst") { p.x += p.bx; p.y += p.by; p.by += .13; p.bx *= .985; }
-          else {
-            const a = (Math.sin(p.x * .0042 + t * .7) + Math.cos(p.y * .0051 - t * .5) + Math.sin((p.x + p.y) * .0021 + t * .35)) * 1.6;
-            const fw = phase === "flow" ? 0 : phase === "form" ? Math.min(1, Math.max(0, (tp - p.delay) / .9)) : 1;
-            p.vx = p.vx * (.9 - .06 * fw) + Math.cos(a) * (1 - fw) * .26 * p.s + (p.tx - p.x) * .05 * fw;
-            p.vy = p.vy * (.9 - .06 * fw) + Math.sin(a) * (1 - fw) * .26 * p.s + (p.ty - p.y) * .05 * fw;
-            const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
-            if (d2 < 14400) { const d = Math.sqrt(d2) || 1, f = (1 - d / 120) * 5; p.vx += dx / d * f; p.vy += dy / d * f; }
-            p.x += p.vx * (phase === "flow" ? 2.4 * p.s : 1); p.y += p.vy * (phase === "flow" ? 2.4 * p.s : 1);
-            if (phase === "flow") { if (p.x < -12) p.x = W + 12; else if (p.x > W + 12) p.x = -12; if (p.y < -12) p.y = H + 12; else if (p.y > H + 12) p.y = -12; }
-          }
-          const c = p.c, k = p.to;
-          g.fillStyle = mix === 0 ? `rgb(${c[0]},${c[1]},${c[2]})`
-            : `rgb(${(c[0] + (k[0] - c[0]) * mix) | 0},${(c[1] + (k[1] - c[1]) * mix) | 0},${(c[2] + (k[2] - c[2]) * mix) | 0})`;
-          g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill();
+    function drawRow(r, s, e) {
+      g.lineCap = "round"; g.lineJoin = "round";
+      for (const b of r.bands) {
+        const bs = clamp01(s * 1.14 - b.lag), be = clamp01(e * 1.14 - b.lag);
+        if (be - bs < .002) continue;
+        g.strokeStyle = `hsl(${r.hue} ${r.sat}% ${b.l}%)`; g.lineWidth = b.w;
+        g.beginPath();
+        for (let u = bs; ; u = Math.min(be, u + STEP)) {
+          const x = r.dir > 0 ? -40 + u * SPAN : W + 40 - u * SPAN, y = b.y + b.off + wave(r, x);
+          u === bs ? g.moveTo(x, y) : g.lineTo(x, y);
+          if (u >= be) break;
         }
-        g.globalAlpha = 1;
-
-        if (phase === "burst" && tp > 1.1) { removeEventListener("pointermove", onMove); finish(); return; }
-        requestAnimationFrame(frame);
+        g.stroke();
       }
+    }
+
+    const T_ROW = .16, T_PAINT = .85, T_TEXT = 1.05, T_WIPE = 3.1, T_WSTAG = .12, T_WDUR = .9;
+    let wipeAt = T_WIPE, shown = false, wiping = false;
+    const t0 = performance.now();
+
+    function frame(now) {
+      const t = (now - t0) / 1000;
+      if (skip && t < wipeAt) wipeAt = t;
+      if (!shown && t >= T_TEXT && !skip) { shown = true; text.classList.add("show"); }
+      if (!wiping && t >= wipeAt) {
+        wiping = true;
+        text.classList.remove("show"); text.classList.add("hide");
+        document.body.classList.remove("intro-on");
+        setTimeout(() => el.classList.add("reveal-now"), 160);
+      }
+      g.clearRect(0, 0, W, H);
+      rows.forEach((r, i) => drawRow(r, wiping ? inOut((t - wipeAt - i * T_WSTAG) / T_WDUR) : 0, outCubic((t - i * T_ROW) / T_PAINT)));
+      if (wiping && t > wipeAt + T_WSTAG * (ROWS - 1) + T_WDUR + .05) { finish(); return; }
       requestAnimationFrame(frame);
     }
+    requestAnimationFrame(frame);
   })();
 })();

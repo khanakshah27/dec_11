@@ -23,30 +23,6 @@ window.CONTENT = {
     { src: "photos/08.jpg", caption: "Family forever" },
   ],
 
-  recipe: {
-    title: "Recipe for the Best Mom",
-    serves: "Serves: everyone Monika has ever met",
-    time: "Prep time: a lifetime",
-    ingredients: [
-      "3 cups of patience (never runs out)",
-      "1 heart, extra large",
-      "A generous pinch of stubbornness",
-      "2 tbsp of “eat something first”",
-      "A palette of every colour, mixed with love",
-      "One shopping bag (minimum), for balance",
-      "Endless hugs, to taste",
-          ],
-    method: [
-      "Wake up before everyone, somehow.",
-      "Fold in worry, then hide it behind a smile.",
-      "Stir in love until the whole house smells of home.",
-      "Add a splash of colour to every ordinary day.",
-      "Serve with advice. Do not skip the advice.",
-      "Repeat daily. Never ask for credit.",
-    ],
-    note: "Secret ingredient: you.",
-  },
-
   wrapped: {
     title: "Monika, Wrapped",
     sub: "Your year in numbers (we counted, mostly).",
@@ -117,4 +93,10 @@ window.CONTENT = {
       { color: "#ffb3c6", name: "Blush", text: "Your tenderness, in every little thing you do." },
     ],
   },
+
+  // Big lines that light up word by word as you scroll. *Asterisks* colour a word.
+  interludes: [
+    "Every photo is a little *brushstroke* of a life beautifully lived.",
+    "Now close your eyes, take a deep breath, and make a *wish*.",
+  ],
 };

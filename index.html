@@ -19,7 +19,6 @@
   <nav class="nav" id="nav" aria-label="Sections">
     <a href="#album">Album</a>
     <a href="#studio">Painting</a>
-    <a href="#recipe">Recipe</a>
     <a href="#wrapped">Wrapped</a>
     <a href="#palette">Palette</a>
     <a href="#receipt">Receipt</a>
@@ -66,12 +65,14 @@
       <div class="album" id="albumGrid"></div>
     </section>
 
+    <section class="interlude" aria-label="A thought"><p class="scrub" data-scrub="0"></p></section>
+
     <section id="studio" class="section band sky">
       <p class="kicker">Chapter two</p>
       <h2 id="canvasTitle"></h2>
       <p class="sub" id="canvasSub"></p>
       <div class="stage">
-        <div class="easel">
+        <div class="easel reveal" data-anim="left">
           <div class="board" id="board">
             <canvas id="paint" aria-label="A painting being painted"></canvas>
             <p class="board-hint" id="boardHint">your canvas awaits</p>
@@ -84,7 +85,7 @@
           <span class="ledge"></span>
           <i class="leg l1"></i><i class="leg l2"></i><i class="leg l3"></i>
         </div>
-        <div class="pal-side">
+        <div class="pal-side reveal" data-anim="right">
           <div class="pal" id="pal">
             <span class="dab" style="--c:#ff6f81;left:14%;top:30%"></span>
             <span class="dab" style="--c:#ffc94a;left:28%;top:10%"></span>
@@ -103,26 +104,21 @@
       <p class="tiny" id="paintHint"></p>
     </section>
 
-    <section id="recipe" class="section">
-      <p class="kicker">Chapter three</p>
-      <div class="recipe-card" id="recipeCard"></div>
-    </section>
-
     <section id="wrapped" class="section band warm">
-      <p class="kicker">Chapter four</p>
+      <p class="kicker">Chapter three</p>
       <h2 id="wrappedTitle"></h2>
       <p class="sub" id="wrappedSub"></p>
       <div class="stats" id="stats"></div>
     </section>
 
     <section id="palette" class="section">
-      <p class="kicker">Chapter five</p>
+      <p class="kicker">Chapter four</p>
       <h2 id="paletteTitle"></h2>
       <p class="sub" id="paletteSub"></p>
       <div class="bottle-stage" id="bottleStage">
         <div class="bottles" id="bottles"></div>
         <div class="shelf"></div>
-        <div class="writing" id="writing" aria-live="polite">
+        <div class="writing reveal" data-anim="zoom" id="writing" aria-live="polite">
           <svg class="w-swash" id="wSwash" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M8 26 C60 8 140 40 220 22 S352 12 392 24" fill="none" stroke="#ff6f81" stroke-width="26" stroke-linecap="round" opacity=".55"/></svg>
           <p class="words idle" id="words">Tap a bottle ✦</p>
         </div>
@@ -135,24 +131,26 @@
     </section>
 
     <section id="receipt" class="section band mint">
-      <p class="kicker">Chapter six</p>
+      <p class="kicker">Chapter five</p>
       <h2 id="receiptTitle"></h2>
       <p class="sub" id="receiptSub"></p>
-      <div class="receipt reveal" id="receiptPaper"></div>
+      <div class="receipt-slot"><div class="receipt reveal" data-anim="print" id="receiptPaper"></div></div>
     </section>
 
     <section id="letters" class="section">
-      <p class="kicker">Chapter seven</p>
+      <p class="kicker">Chapter six</p>
       <h2 id="lettersTitle"></h2>
       <p class="sub" id="lettersSub"></p>
       <div class="envelopes" id="envelopes"></div>
     </section>
 
+    <section class="interlude" aria-label="A thought"><p class="scrub" data-scrub="1"></p></section>
+
     <section id="cake" class="section band peach cake-section">
       <p class="kicker">The finale</p>
       <h2 id="cakeTitle"></h2>
       <p class="sub" id="cakeSub"></p>
-      <div class="cake" id="cakeArt" aria-label="Birthday cake"></div>
+      <div class="cake reveal" data-anim="rise" id="cakeArt" aria-label="Birthday cake"></div>
       <p class="wish" id="wish" aria-live="polite"></p>
       <div class="finale" id="finale" hidden>
         <h3 id="finaleHead"></h3>
