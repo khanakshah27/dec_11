@@ -92,13 +92,11 @@ h2 { font-family: var(--serif); font-weight: 600; font-style: italic; font-size:
 .reveal.in { opacity: 1; transform: none; }
 
 /* album */
-.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 40px 28px; padding: 10px; }
+.album { --gap: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 44px var(--gap); max-width: 980px; margin: 0 auto; padding: 14px 10px; }
+.pw { width: calc((100% - 2 * var(--gap)) / 3); min-width: 220px; }
 .polaroid { width: 100%; background: #fff; padding: 12px 12px 16px; border-radius: 6px; box-shadow: 0 18px 36px -18px rgba(47,62,78,.5); cursor: pointer; border: 0; text-align: center; transition: transform .35s cubic-bezier(.3,1.6,.5,1), box-shadow .35s; position: relative; font: inherit; color: inherit; }
-.pw:nth-child(3n+1) .polaroid { transform: rotate(-3deg); }
-.pw:nth-child(3n+2) .polaroid { transform: rotate(2.5deg) translateY(10px); }
-.pw:nth-child(3n)   .polaroid { transform: rotate(-1.5deg); }
-.polaroid:hover, .polaroid:focus-visible { transform: rotate(0) scale(1.06) translateY(-6px); z-index: 2; box-shadow: 0 28px 46px -20px rgba(47,62,78,.55); outline: none; }
-.polaroid::before { content: ""; position: absolute; top: -12px; left: 50%; width: 74px; height: 22px; background: var(--tape, rgba(255,201,74,.7)); transform: translateX(-50%) rotate(-4deg); }
+.polaroid:hover, .polaroid:focus-visible { transform: translateY(-8px) rotate(-1.5deg); z-index: 2; box-shadow: 0 28px 46px -20px rgba(47,62,78,.55); outline: none; }
+.polaroid::before { content: ""; position: absolute; top: -12px; left: 50%; width: 74px; height: 22px; background: var(--tape, rgba(255,201,74,.7)); transform: translateX(-50%) rotate(-3deg); }
 .pw:nth-child(4n+1) { --tape: rgba(255,201,74,.7); } .pw:nth-child(4n+2) { --tape: rgba(255,179,198,.8); }
 .pw:nth-child(4n+3) { --tape: rgba(140,205,240,.7); } .pw:nth-child(4n) { --tape: rgba(159,216,189,.8); }
 .ph { aspect-ratio: 1; background: var(--blush) center/cover; display: grid; place-items: center; color: var(--coral-deep); font-family: var(--script); font-size: 1.5rem; overflow: hidden; padding: 10px; }
@@ -249,7 +247,8 @@ body.intro-on .hero .who { opacity: 0; transform: translateY(26px) rotate(-3deg)
 }
 @media (max-width: 560px) {
   .section { padding: 84px 18px; }
-  .album { grid-template-columns: repeat(2, 1fr); gap: 34px 14px; padding: 6px; }
+  .album { --gap: 14px; gap: 30px var(--gap); padding: 6px; }
+  .pw { width: calc((100% - var(--gap)) / 2); min-width: 0; }
   .polaroid { padding: 8px 8px 10px; } .polaroid .cap { font-size: 1.2rem; }
   .nav a { padding: 8px 10px; font-size: .78rem; }
 }

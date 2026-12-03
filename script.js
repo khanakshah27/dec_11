@@ -445,9 +445,10 @@
     if (reduceMotion) { done(); return; }
 
     const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
-    const palette = ["#ff6f81", "#ffc94a", "#9fd8bd", "#ffb3c6", "#8ccdf0", "#ffdcc8", "#ffe9a8"];
+    const palette = ["#ff6f81", "#ffc94a", "#9fd8bd", "#8ccdf0"];
+    const base = Math.min(W, H);
     const dots = palette.map(color => {
-      const size = rand(70, 170) * (W < 600 ? .6 : 1);
+      const size = base * rand(.42, .62);
       const d = document.createElement("div");
       d.className = "dot";
       d.style.cssText = `width:${size}px;height:${size}px;background:${color};opacity:.92`;
@@ -460,7 +461,7 @@
 
     const pos = (size, x, y) => `translate(${x - size / 2}px, ${y - size / 2}px)`;
     const anims = dots.map(({ d, size }) => {
-      const frames = Array.from({ length: 5 }, () => ({ transform: pos(size, rand(0, W), rand(0, H)) }));
+      const frames = Array.from({ length: 5 }, () => ({ transform: pos(size, rand(size * .25, W - size * .25), rand(size * .25, H - size * .25)) }));
       return d.animate(frames, { duration: 3200, easing: "ease-in-out", fill: "forwards" });
     });
 
@@ -470,19 +471,19 @@
       return Promise.all(dots.map(({ d, size }, i) => {
         const now = getComputedStyle(d).transform;
         return d.animate(
-          [{ transform: now }, { transform: pos(size, cx, cy) + " scale(.55)" }],
+          [{ transform: now }, { transform: pos(size, cx, cy) + " scale(.5)" }],
           { duration: 950, delay: i * 40, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" }
         ).finished.catch(() => {});
       }));
     }).then(() => {
       const big = document.createElement("div");
       big.className = "dot";
-      big.style.cssText = `width:200px;height:200px;background:#ffd1dc;transform:${pos(200, cx, cy)};z-index:2`;
+      big.style.cssText = `width:${base * .4}px;height:${base * .4}px;background:#ffd1dc;transform:${pos(base * .4, cx, cy)};z-index:2`;
       el.appendChild(big);
       dots.forEach(({ d }) => d.style.opacity = 0);
-      const grow = Math.hypot(W, H) / 100;
+      const bs = base * .4, grow = Math.hypot(W, H) / bs * 1.05;
       return big.animate(
-        [{ transform: pos(200, cx, cy) + " scale(.5)" }, { transform: pos(200, cx, cy) + " scale(" + grow + ")" }],
+        [{ transform: pos(bs, cx, cy) + " scale(.6)" }, { transform: pos(bs, cx, cy) + " scale(" + grow + ")" }],
         { duration: 800, easing: "cubic-bezier(.7,0,.3,1)", fill: "forwards" }
       ).finished.catch(() => {});
     }).then(() => {
