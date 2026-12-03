@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Happy Birthday!</title>
   <meta name="description" content="A birthday website, painted with love.">
-  <meta name="theme-color" content="#fffcf6">
+  <meta name="theme-color" content="#0e1218">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=Parisienne&family=Cutive+Mono&display=swap" rel="stylesheet">
@@ -30,16 +30,16 @@
       <span class="shape sh1"></span><span class="shape sh2"></span><span class="shape sh3"></span><span class="shape sh4"></span>
       <svg class="badge" viewBox="0 0 200 200">
         <defs><path id="circ" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
-        <circle cx="100" cy="100" r="98" fill="#fff" opacity=".7"/>
+        <circle cx="100" cy="100" r="98" fill="rgba(255,255,255,.05)" stroke="rgba(233,201,139,.45)" stroke-width="1.2"/>
         <text><textPath href="#circ" textLength="470" lengthAdjust="spacing">HAPPY BIRTHDAY ✦ DECEMBER 11 ✦ HAPPY BIRTHDAY ✦ </textPath></text>
-        <path d="M100 126 C70 104 78 78 100 90 C122 78 130 104 100 126Z" fill="#ff6f81"/>
+        <path d="M100 126 C70 104 78 78 100 90 C122 78 130 104 100 126Z" fill="#f2a0b0"/>
       </svg>
     </div>
     <p class="eyebrow" id="eyebrow"></p>
     <h1>
       <span class="hb">Happy Birthday</span>
       <span class="who"><span id="who"></span>
-        <svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M4 16 C50 2 120 26 190 10 S280 8 296 14" fill="none" stroke="#ffc94a" stroke-width="9" stroke-linecap="round"/></svg>
+        <svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M4 16 C50 2 120 26 190 10 S280 8 296 14" fill="none" stroke="#e9c98b" stroke-width="9" stroke-linecap="round"/></svg>
       </span>
     </h1>
     <p class="lede" id="lede"></p>
@@ -76,7 +76,7 @@
             <canvas id="paint" aria-label="A painting being painted"></canvas>
             <p class="board-hint" id="boardHint">your canvas awaits</p>
             <div class="brush" id="brush" aria-hidden="true">
-              <svg viewBox="0 0 60 150"><rect x="25" y="52" width="10" height="96" rx="5" fill="#f2c88f"/><rect x="22" y="38" width="16" height="22" rx="3" fill="#cfd8de"/><path d="M22 40 C20 14 30 2 30 2 C30 2 40 14 38 40Z" id="brushTip" fill="#ff6f81"/></svg>
+              <svg viewBox="0 0 60 150"><rect x="25" y="52" width="10" height="96" rx="5" fill="#f2c88f"/><rect x="22" y="38" width="16" height="22" rx="3" fill="#cfd8de"/><path d="M22 40 C20 14 30 2 30 2 C30 2 40 14 38 40Z" id="brushTip" fill="#f2a0b0"/></svg>
             </div>
             <p class="signature" id="signature"></p>
             <span class="sheen"></span>
@@ -86,15 +86,15 @@
         </div>
         <div class="pal-side reveal" data-anim="right">
           <div class="pal" id="pal">
-            <span class="dab" style="--c:#ff6f81;left:14%;top:30%"></span>
-            <span class="dab" style="--c:#ffc94a;left:28%;top:10%"></span>
-            <span class="dab" style="--c:#9fd8bd;left:50%;top:6%"></span>
-            <span class="dab" style="--c:#8ccdf0;left:72%;top:14%"></span>
-            <span class="dab" style="--c:#ffb3c6;left:82%;top:40%"></span>
-            <span class="dab" style="--c:#fff4d6;left:70%;top:68%"></span>
+            <span class="dab" style="--c:#f2a0b0;left:14%;top:30%"></span>
+            <span class="dab" style="--c:#e9c98b;left:28%;top:10%"></span>
+            <span class="dab" style="--c:#9fc2a8;left:50%;top:6%"></span>
+            <span class="dab" style="--c:#f4efe6;left:72%;top:14%"></span>
+            <span class="dab" style="--c:#ffc2cf;left:82%;top:40%"></span>
+            <span class="dab" style="--c:#d8a98a;left:70%;top:68%"></span>
             <span class="hole"></span>
           </div>
-          <div class="brushes" aria-hidden="true"><i style="--c:#ff6f81"></i><i style="--c:#8ccdf0"></i><i style="--c:#ffc94a"></i></div>
+          <div class="brushes" aria-hidden="true"><i style="--c:#f2a0b0"></i><i style="--c:#f4efe6"></i><i style="--c:#e9c98b"></i></div>
         </div>
       </div>
       <div class="controls">
@@ -118,13 +118,13 @@
         <div class="bottles" id="bottles"></div>
         <div class="shelf"></div>
         <div class="writing reveal" data-anim="zoom" id="writing" aria-live="polite">
-          <svg class="w-swash" id="wSwash" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M8 26 C60 8 140 40 220 22 S352 12 392 24" fill="none" stroke="#ff6f81" stroke-width="26" stroke-linecap="round" opacity=".55"/></svg>
+          <svg class="w-swash" id="wSwash" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M8 26 C60 8 140 40 220 22 S352 12 392 24" fill="none" stroke="#f2a0b0" stroke-width="26" stroke-linecap="round" opacity=".92"/></svg>
           <p class="words idle" id="words">Tap a bottle ✦</p>
         </div>
         <svg class="fbrush" id="fbrush" viewBox="0 0 44 176" aria-hidden="true">
           <rect x="17" y="0" width="10" height="130" rx="5" fill="#f2c88f"/>
           <rect x="15.5" y="120" width="13" height="22" rx="2.5" fill="#cfd8de"/>
-          <path id="fbTip" d="M15 140 L29 140 L27 166 Q22 176 17 166 Z" fill="#ff6f81"/>
+          <path id="fbTip" d="M15 140 L29 140 L27 166 Q22 176 17 166 Z" fill="#f2a0b0"/>
         </svg>
       </div>
     </section>

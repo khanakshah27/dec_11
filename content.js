@@ -70,11 +70,11 @@ window.CONTENT = {
     title: "Mumma's Palette",
     sub: "If your love were colours.",
     swatches: [
-      { color: "#ff6f81", name: "Coral", text: "Your warmth, the first colour of home." },
-      { color: "#ffc94a", name: "Marigold", text: "Your laughter, bright and impossible to ignore." },
-      { color: "#9fd8bd", name: "Mint", text: "Your calm, the steadiness we lean on." },
-      { color: "#8ccdf0", name: "Sky", text: "Your dreams, always bigger than the canvas." },
-      { color: "#ffb3c6", name: "Blush", text: "Your tenderness, in every little thing you do." },
+      { color: "#f2a0b0", name: "Rose", text: "Your warmth, the first colour of home." },
+      { color: "#e9c98b", name: "Gold", text: "Your laughter, bright and impossible to ignore." },
+      { color: "#9fc2a8", name: "Sage", text: "Your calm, the steadiness we lean on." },
+      { color: "#f4efe6", name: "Pearl", text: "Your dreams, always bigger than the canvas." },
+      { color: "#ffc2cf", name: "Blush", text: "Your tenderness, in every little thing you do." },
     ],
   },
 

@@ -4,7 +4,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(pointer: fine)").matches;
-  const COLORS = ["#ff6f81", "#ffc94a", "#9fd8bd", "#8ccdf0", "#ffb3c6", "#ffdcc8", "#ffffff"];
+  const COLORS = ["#f2a0b0", "#e9c98b", "#f6eee6", "#ffc2cf", "#d4a95c", "#ffffff"];
 
   document.title = `Happy Birthday, ${C.name}!`;
 
@@ -64,7 +64,8 @@
       const d = document.createElement("span");
       const s = 8 + Math.random() * 12;
       d.className = "trail";
-      d.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${s}px;height:${s}px;background:${COLORS[(Math.random() * 5) | 0]}`;
+      const col = COLORS[(Math.random() * 5) | 0];
+      d.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${s}px;height:${s}px;background:${col};color:${col}`;
       document.body.appendChild(d);
       setTimeout(() => d.remove(), 900);
     });
@@ -137,13 +138,13 @@
     const c = document.createElement("canvas"); c.width = PW; c.height = PH;
     const g = c.getContext("2d");
     const sky = g.createLinearGradient(0, 0, 0, PH * .7);
-    sky.addColorStop(0, "#9fd5f0"); sky.addColorStop(.6, "#ffd9c7"); sky.addColorStop(1, "#ffe9a8");
+    sky.addColorStop(0, "#d98fa5"); sky.addColorStop(.6, "#f7c4b0"); sky.addColorStop(1, "#f9e3b0");
     g.fillStyle = sky; g.fillRect(0, 0, PW, PH);
     const glow = g.createRadialGradient(560, 300, 10, 560, 300, 220);
     glow.addColorStop(0, "#fff7c9"); glow.addColorStop(1, "rgba(255,247,201,0)");
     g.fillStyle = glow; g.fillRect(0, 0, PW, PH);
     g.fillStyle = "#ffcf4d"; g.beginPath(); g.arc(560, 300, 92, 0, 7); g.fill();
-    [["#bfe8d2", 640, 120], ["#9fd8bd", 700, 150], ["#7fc8a6", 780, 170]].forEach(([col, y, r], i) => {
+    [["#b9d3bf", 640, 120], ["#9fc2a8", 700, 150], ["#86b192", 780, 170]].forEach(([col, y, r], i) => {
       g.fillStyle = col; g.beginPath(); g.ellipse(180 + i * 260, y + 120, 520, r + 100, 0, 0, 7); g.fill();
     });
     const flower = (x, y, r, petal, centre) => {
@@ -156,7 +157,7 @@
       g.fillStyle = centre; g.beginPath(); g.arc(x, y, r * .42, 0, 7); g.fill();
     };
     flower(200, 640, 90, "#ff6f81", "#ffe08a"); flower(400, 560, 110, "#ffb3c6", "#ffc94a");
-    flower(610, 680, 85, "#fff4d6", "#ff9d5c"); flower(110, 800, 62, "#8ccdf0", "#fff4d6");
+    flower(610, 680, 85, "#fff4d6", "#ff9d5c"); flower(110, 800, 62, "#f4efe6", "#e9c98b");
     flower(710, 860, 70, "#ff8fa3", "#ffe08a"); flower(330, 800, 70, "#ffc94a", "#ff6f81");
     return c;
   }
@@ -482,7 +483,7 @@
     const span = Math.min(96, 24 * (n - 1)), x0 = CX - span / 2;
     const candles = Array.from({ length: n }, (_, i) => {
       const x = n === 1 ? CX : x0 + (span / (n - 1)) * i, base = 130 + 4 * (1 - Math.pow((x - CX) / 62, 2));
-      const col = ["#ffc94a", "#8ccdf0", "#ff6f81", "#9fd8bd"][i % 4], top = base - 58;
+      const col = ["#e9c98b", "#f2a0b0", "#f6eee6", "#e9c98b"][i % 4], top = base - 58;
       return `<g class="candle-g" data-i="${i}" role="button" tabindex="0" aria-label="Blow out candle ${i + 1}">
         <rect x="${x - 15}" y="${top - 34}" width="30" height="104" fill="transparent"/>
         <rect class="stick" x="${x - 4.2}" y="${top}" width="8.4" height="58" rx="3" fill="#fff" stroke="${col}" stroke-width="1.8"/>
@@ -506,15 +507,15 @@
         <radialGradient id="gGlow"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>
         <radialGradient id="bPink" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffd3de"/><stop offset="1" stop-color="#ff8fa8"/></radialGradient>
         <radialGradient id="bButter" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#ffc94a"/></radialGradient>
-        <radialGradient id="bSky" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#d9f0fb"/><stop offset="1" stop-color="#7fc4ec"/></radialGradient>
-        <radialGradient id="bMint" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#dff5e9"/><stop offset="1" stop-color="#8ed1ae"/></radialGradient>
+        <radialGradient id="bSky" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e2d2bb"/></radialGradient>
+        <radialGradient id="bMint" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffdcc9"/><stop offset="1" stop-color="#e29a7e"/></radialGradient>
       </defs>
 
       ${balloon(46, 168, 30, 37, "bPink", "#ff8fa8", 74, 400, 0)}${balloon(92, 120, 27, 33, "bButter", "#ffc94a", 74, 400, 1)}
-      ${balloon(414, 160, 30, 37, "bSky", "#7fc4ec", 388, 400, 0)}${balloon(368, 110, 27, 33, "bMint", "#8ed1ae", 388, 400, 1)}
-      ${spark(112, 70, 11, "#ffd76a")}${spark(352, 58, 9, "#ff8fa8")}${spark(30, 290, 8, "#8ccdf0")}${spark(432, 270, 10, "#ffd76a")}${spark(250, 28, 7, "#ffffff")}
+      ${balloon(414, 160, 30, 37, "bSky", "#d9c7ae", 388, 400, 0)}${balloon(368, 110, 27, 33, "bMint", "#e29a7e", 388, 400, 1)}
+      ${spark(112, 70, 11, "#e9c98b")}${spark(352, 58, 9, "#f2a0b0")}${spark(30, 290, 8, "#f6eee6")}${spark(432, 270, 10, "#e9c98b")}${spark(250, 28, 7, "#ffffff")}
 
-      <ellipse cx="230" cy="452" rx="190" ry="11" fill="#2f3e4e" opacity=".12"/>
+      <ellipse cx="230" cy="452" rx="190" ry="11" fill="#000" opacity=".45"/>
       <g transform="translate(30 0)">
         <!-- pedestal -->
         <path d="M176 400 Q190 418 184 438 H216 Q210 418 224 400Z" fill="url(#gPlate)" stroke="#f3d4cf" stroke-width="1.2"/>
@@ -613,19 +614,19 @@
     document.querySelectorAll("section h2, .kicker").forEach(n => headIO.observe(n));
     // Hand-drawn doodles that drift at different speeds as you scroll.
     const D = {
-      flower: c => `<g fill="${c}"><circle cx="50" cy="24" r="17"/><circle cx="76" cy="43" r="17"/><circle cx="66" cy="74" r="17"/><circle cx="34" cy="74" r="17"/><circle cx="24" cy="43" r="17"/></g><circle cx="50" cy="52" r="13" fill="#ffd76a"/>`,
+      flower: c => `<g fill="${c}"><circle cx="50" cy="24" r="17"/><circle cx="76" cy="43" r="17"/><circle cx="66" cy="74" r="17"/><circle cx="34" cy="74" r="17"/><circle cx="24" cy="43" r="17"/></g><circle cx="50" cy="52" r="13" fill="#e9c98b"/>`,
       star: c => `<path d="M50 4 C54 34 66 46 96 50 C66 54 54 66 50 96 C46 66 34 54 4 50 C34 46 46 34 50 4Z" fill="${c}"/>`,
       ring: c => `<circle cx="50" cy="50" r="38" fill="none" stroke="${c}" stroke-width="10"/>`,
       squiggle: c => `<path d="M6 60 C20 20 34 20 48 50 S76 80 94 40" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`,
       heart: c => `<path d="M50 88 C10 60 14 22 36 22 C44 22 48 28 50 32 C52 28 56 22 64 22 C86 22 90 60 50 88Z" fill="${c}"/>`,
     };
     const DECO = {
-      album: [["flower", "#ffb3c6", 110, 3, 6, .10], ["star", "#ffd76a", 70, 90, 14, -.14], ["squiggle", "#8ccdf0", 120, 90, 62, .08], ["ring", "#9fd8bd", 80, 2, 72, -.10]],
-      studio: [["star", "#ff8fa3", 64, 5, 12, -.12], ["flower", "#ffd76a", 100, 88, 8, .12], ["heart", "#ffb3c6", 60, 92, 70, -.10], ["squiggle", "#ffffff", 110, 3, 78, .10]],
-      wrapped: [["ring", "#ffffff", 90, 4, 10, .12], ["flower", "#ffffff", 120, 89, 68, -.10], ["star", "#ff6f81", 50, 92, 12, .14]],
-      palette: [["squiggle", "#ffb3c6", 130, 2, 14, .10], ["star", "#ffd76a", 60, 92, 10, -.12], ["flower", "#8ccdf0", 100, 89, 72, .10], ["heart", "#9fd8bd", 54, 4, 76, -.10]],
-      letters: [["heart", "#ff8fa3", 60, 4, 12, .12], ["flower", "#ffd76a", 100, 89, 10, -.10], ["squiggle", "#8ccdf0", 110, 90, 68, .10], ["star", "#9fd8bd", 56, 3, 74, -.12]],
-      cake: [["star", "#ffd76a", 70, 6, 10, .12], ["flower", "#ff8fa3", 120, 88, 16, -.10], ["ring", "#8ccdf0", 80, 4, 66, -.12], ["heart", "#ffb3c6", 64, 92, 72, .10]],
+      album: [["flower", "#f2a0b0", 110, 3, 6, .10], ["star", "#e9c98b", 70, 90, 14, -.14], ["squiggle", "#f6eee6", 120, 90, 62, .08], ["ring", "#e9c98b", 80, 2, 72, -.10]],
+      studio: [["star", "#f2a0b0", 64, 5, 12, -.12], ["flower", "#e9c98b", 100, 88, 8, .12], ["heart", "#f2a0b0", 60, 92, 70, -.10], ["squiggle", "#f6eee6", 110, 3, 78, .10]],
+      wrapped: [["ring", "#f6eee6", 90, 4, 10, .12], ["flower", "#f6eee6", 120, 89, 68, -.10], ["star", "#f2a0b0", 50, 92, 12, .14]],
+      palette: [["squiggle", "#f2a0b0", 130, 2, 14, .10], ["star", "#e9c98b", 60, 92, 10, -.12], ["flower", "#f6eee6", 100, 89, 72, .10], ["heart", "#e9c98b", 54, 4, 76, -.10]],
+      letters: [["heart", "#f2a0b0", 60, 4, 12, .12], ["flower", "#e9c98b", 100, 89, 10, -.10], ["squiggle", "#f6eee6", 110, 90, 68, .10], ["star", "#e9c98b", 56, 3, 74, -.12]],
+      cake: [["star", "#e9c98b", 70, 6, 10, .12], ["flower", "#f2a0b0", 120, 88, 16, -.10], ["ring", "#f6eee6", 80, 4, 66, -.12], ["heart", "#f2a0b0", 64, 92, 72, .10]],
     };
     const small = innerWidth < 600;
     Object.entries(DECO).forEach(([id, items]) => {
@@ -634,7 +635,7 @@
       items.forEach(([type, color, size, left, top, speed], i) => {
         const d = document.createElement("span"), px = size * (small ? .55 : 1);
         d.className = "doodle"; d.dataset.speed = speed;
-        d.style.cssText = `width:${px}px;height:${px}px;left:${left}%;top:${top}%;--spin:${40 + i * 13}s;animation-direction:${i % 2 ? "reverse" : "normal"};opacity:${small ? .5 : .75}`;
+        d.style.cssText = `width:${px}px;height:${px}px;left:${left}%;top:${top}%;--spin:${40 + i * 13}s;animation-direction:${i % 2 ? "reverse" : "normal"};opacity:${small ? .35 : .55}`;
         d.innerHTML = `<svg viewBox="0 0 100 100">${D[type](color)}</svg>`;
         deco.appendChild(d);
       });
@@ -714,7 +715,7 @@
     // A flat brush is a stack of thin bands that start and stop at slightly different moments,
     // which gives each stroke its bristly, combed edge.
     const ROWS = H > 760 ? 6 : 5, K = 16;
-    const HSL = [[345, 100, 85], [22, 100, 85], [46, 100, 77], [152, 52, 79], [200, 80, 83], [336, 100, 90]];
+    const HSL = [[345, 36, 43], [12, 40, 51], [38, 46, 56], [350, 34, 51], [26, 42, 49], [338, 30, 37]];
     const rows = Array.from({ length: ROWS }, (_, i) => {
       const rowH = H / ROWS, yc = (i + .5) * rowH, hh = rowH * .68, bh = hh * 2 / K, [hue, sat, lig] = HSL[i % HSL.length];
       return {
