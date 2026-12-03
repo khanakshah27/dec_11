@@ -58,22 +58,6 @@ window.CONTENT = {
       "Thank you for every sacrifice you never mentioned, every meal you made special, and every time you believed in me before I did. I love you more than any website could say.",
   },
 
-  receipt: {
-    title: "The Birthday Receipt",
-    sub: "Because shopping is a love language.",
-    store: "MUMMA'S FAVOURITE STORE",
-    items: [
-      ["1× Lifetime of patience", "priceless"],
-      ["2× Hugs, extra tight", "free"],
-      ["1× Cup of chai, made just right", "free"],
-      ["∞× “Beta, did you eat?”", "free"],
-      ["1× Best painter in the family", "priceless"],
-      ["1× Bag of good taste", "priceless"],
-    ],
-    total: "TOTAL: ALL THE LOVE",
-    footer: "No returns. No exchanges. You're stuck with us.",
-  },
-
   canvas: {
     title: "The Painting",
     sub: "Every artist deserves a portrait. Press the brush and watch it come alive.",

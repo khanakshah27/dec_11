@@ -387,17 +387,6 @@
     bottle.classList.remove("lent");
   }
 
-  // ---------- receipt ----------
-  const RC = C.receipt;
-  $("receiptTitle").textContent = RC.title;
-  $("receiptSub").textContent = RC.sub;
-  $("receiptPaper").innerHTML = `
-    <h3>${esc(RC.store)}</h3><p class="small">${esc(new Date().getFullYear())} &middot; Dec ${esc(C.birthday.day)}</p>
-    <div class="rule"></div>
-    ${RC.items.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><em>${esc(b)}</em></div>`).join("")}
-    <div class="rule"></div><p class="total">${esc(RC.total)}</p>
-    <p class="small">${esc(RC.footer)}</p>`;
-
   // ---------- letters ----------
   $("lettersTitle").textContent = C.letters.title;
   $("lettersSub").textContent = C.letters.sub;
@@ -423,36 +412,143 @@
   $("cakeSub").textContent = C.cake.sub;
 
   function cakeSVG(n) {
-    const span = Math.min(150, 34 * (n - 1)), x0 = 160 - span / 2;
+    const CX = 200, RY = 15;
+    const rnd = i => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+    const front = (cx, rx, yb, t) => yb + RY * Math.sqrt(Math.max(0, 1 - t * t)); // y of the front edge of an ellipse at t in [-1,1]
+
+    // One cylindrical tier: body, top face, soft side shading.
+    const tier = ({ x, y, w, h, grad, top, id }) => {
+      const rx = w / 2, yb = y + h;
+      const body = `M${x} ${y} V${yb} A${rx} ${RY} 0 0 0 ${x + w} ${yb} V${y} Z`;
+      return { rx, yb, body, svg: `
+        <clipPath id="c${id}"><path d="${body}"/></clipPath>
+        <path d="${body}" fill="url(#${grad})"/>
+        <path d="${body}" fill="url(#shade)"/>
+        <ellipse cx="${CX}" cy="${y}" rx="${rx}" ry="${RY}" fill="${top}"/>` };
+    };
+
+    // Icing: a glossy top, a rim, and rounded drips that hang over the front edge.
+    const icing = (x, y, w, color, shine, seed) => {
+      const rx = w / 2, m = Math.round(w / 21), sw = w / m;
+      let drips = "";
+      for (let i = 0; i < m; i++) {
+        const xm = x + sw * (i + .5), t = (xm - CX) / rx, len = 8 + rnd(i + seed) * 30, y0 = front(CX, rx, y, t) - 2, dw = sw * .64;
+        drips += `<rect x="${xm - dw / 2}" y="${y0}" width="${dw}" height="${len}" rx="${dw / 2}" fill="${color}"/>
+                  <rect x="${xm - dw / 2 + dw * .18}" y="${y0 + 3}" width="${dw * .16}" height="${Math.max(4, len - 12)}" rx="${dw * .08}" fill="#fff" opacity=".5"/>`;
+      }
+      return `<ellipse cx="${CX}" cy="${y}" rx="${rx}" ry="${RY}" fill="${color}"/>
+        <ellipse cx="${CX - rx * .25}" cy="${y - 4}" rx="${rx * .45}" ry="${RY * .32}" fill="#fff" opacity=".28"/>
+        <path d="M${x} ${y} A${rx} ${RY} 0 0 0 ${x + w} ${y}" fill="none" stroke="${color}" stroke-width="9"/>${drips}`;
+    };
+
+    // Rows of pearls or little piped rosettes along a tier's bottom edge.
+    const pearls = (w, yb, count, r, fill, ring) => {
+      const rx = w / 2; let o = "";
+      for (let k = 0; k <= count; k++) {
+        const t = -1 + 2 * k / count, px = CX + t * (rx - r - 2), py = front(CX, rx, yb, t * (rx - r - 2) / rx) - r - 1;
+        o += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${fill}"${ring ? ` stroke="${ring}" stroke-width="1.2"` : ""}/><circle cx="${(px - r * .3).toFixed(1)}" cy="${(py - r * .3).toFixed(1)}" r="${r * .32}" fill="#fff" opacity=".85"/>`;
+      }
+      return o;
+    };
+
+    const petals = (r, k, c, off) => Array.from({ length: k }, (_, i) =>
+      `<ellipse cx="0" cy="${-r * .55}" rx="${r * .4}" ry="${r * .52}" fill="${c}" transform="rotate(${i * 360 / k + off})"/>`).join("");
+    const flower = (x, y, r, a, b, c) => `<g transform="translate(${x} ${y})">${petals(r, 8, a, 0)}${petals(r * .74, 7, b, 22)}${petals(r * .44, 6, c, 8)}<circle r="${r * .15}" fill="#ffd76a"/></g>`;
+    const leaf = (x, y, len, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 C${len * .3} ${-len * .28} ${len * .75} ${-len * .22} ${len} 0 C${len * .75} ${len * .22} ${len * .3} ${len * .28} 0 0Z" fill="#8fd0aa"/><path d="M2 0 H${len * .85}" stroke="#6fb88f" stroke-width="1.4"/></g>`;
+    const balloon = (bx, by, rx, ry, c1, c2, ax, ay, i) => `
+      <g class="balloon" style="transform-origin:${ax}px ${ay}px">
+        <path d="M${bx} ${by + ry} Q${bx + (i % 2 ? 14 : -14)} ${(by + ry + ay) / 2} ${ax} ${ay}" fill="none" stroke="#b9c2c9" stroke-width="1.4"/>
+        <ellipse cx="${bx}" cy="${by}" rx="${rx}" ry="${ry}" fill="url(#${c1})"/>
+        <ellipse cx="${bx - rx * .35}" cy="${by - ry * .35}" rx="${rx * .22}" ry="${ry * .3}" fill="#fff" opacity=".55" transform="rotate(-25 ${bx - rx * .35} ${by - ry * .35})"/>
+        <path d="M${bx - 5} ${by + ry + 6} L${bx} ${by + ry - 1} L${bx + 5} ${by + ry + 6}Z" fill="${c2}"/>
+      </g>`;
+    const spark = (x, y, s, c) => `<path class="twinkle" d="M${x} ${y - s} C${x + 1.5} ${y - 2} ${x + 2} ${y - 1.5} ${x + s} ${y} C${x + 2} ${y + 1.5} ${x + 1.5} ${y + 2} ${x} ${y + s} C${x - 1.5} ${y + 2} ${x - 2} ${y + 1.5} ${x - s} ${y} C${x - 2} ${y - 1.5} ${x - 1.5} ${y - 2} ${x} ${y - s}Z" fill="${c}"/>`;
+
+    // Geometry: three tiers on a pedestal.
+    const T1 = tier({ x: 62, y: 276, w: 276, h: 106, grad: "gPink", top: "#ffdbe4", id: 1 });
+    const T2 = tier({ x: 100, y: 196, w: 200, h: 82, grad: "gCream", top: "#fffaf3", id: 2 });
+    const T3 = tier({ x: 138, y: 128, w: 124, h: 70, grad: "gBlush", top: "#ffeaf0", id: 3 });
+
+    // Ruffled first tier.
+    let ruffles = "";
+    const N = 15, pw = 276 / N;
+    for (let i = 0; i < N; i++) {
+      const rx0 = 62 + i * pw;
+      ruffles += `<rect x="${rx0}" y="262" width="${pw}" height="140" fill="${i % 2 ? "rgba(255,255,255,.3)" : "rgba(214,106,134,.12)"}"/>
+                  <path d="M${rx0} 276 V400" stroke="rgba(200,90,120,.28)" stroke-width="1.2"/>`;
+    }
+
+    // Candles.
+    const span = Math.min(96, 24 * (n - 1)), x0 = CX - span / 2;
     const candles = Array.from({ length: n }, (_, i) => {
-      const x = n === 1 ? 160 : x0 + (span / (n - 1)) * i;
-      const col = ["#ffc94a", "#8ccdf0", "#ff6f81", "#9fd8bd"][i % 4];
+      const x = n === 1 ? CX : x0 + (span / (n - 1)) * i, base = 130 + 4 * (1 - Math.pow((x - CX) / 62, 2));
+      const col = ["#ffc94a", "#8ccdf0", "#ff6f81", "#9fd8bd"][i % 4], top = base - 58;
       return `<g class="candle-g" data-i="${i}" role="button" tabindex="0" aria-label="Blow out candle ${i + 1}">
-        <rect x="${x - 16}" y="30" width="32" height="90" fill="transparent"/>
-        <rect class="stick" x="${x - 4.5}" y="68" width="9" height="46" rx="3" fill="#fff" stroke="${col}" stroke-width="2"/>
-        <path d="M${x - 4.5} 80 l9 -6 M${x - 4.5} 92 l9 -6 M${x - 4.5} 104 l9 -6" stroke="${col}" stroke-width="3" stroke-linecap="round"/>
-        <path d="M${x} 68 v-5" stroke="#2f3e4e" stroke-width="1.6" stroke-linecap="round"/>
-        <ellipse class="glow" cx="${x}" cy="52" rx="20" ry="22" fill="#fde9a0" opacity=".4"/>
-        <path class="flame" d="M${x} 36 C${x + 11} 49 ${x + 9} 63 ${x} 63 C${x - 9} 63 ${x - 11} 49 ${x} 36Z" fill="#ffc94a"/>
-        <path class="flame" d="M${x} 48 C${x + 5} 55 ${x + 4} 62 ${x} 62 C${x - 4} 62 ${x - 5} 55 ${x} 48Z" fill="#fff6c8"/>
-        <circle class="smoke" cx="${x}" cy="56" r="5" fill="#b9c2c9"/>
+        <rect x="${x - 15}" y="${top - 34}" width="30" height="104" fill="transparent"/>
+        <rect class="stick" x="${x - 4.2}" y="${top}" width="8.4" height="58" rx="3" fill="#fff" stroke="${col}" stroke-width="1.8"/>
+        <path d="M${x - 4.2} ${top + 12} l8.4 -6 M${x - 4.2} ${top + 26} l8.4 -6 M${x - 4.2} ${top + 40} l8.4 -6 M${x - 4.2} ${top + 54} l8.4 -6" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M${x} ${top} v-5" stroke="#2f3e4e" stroke-width="1.5" stroke-linecap="round"/>
+        <ellipse class="glow" cx="${x}" cy="${top - 18}" rx="19" ry="21" fill="url(#gGlow)"/>
+        <path class="flame" d="M${x} ${top - 34} C${x + 10} ${top - 21} ${x + 8} ${top - 6} ${x} ${top - 6} C${x - 8} ${top - 6} ${x - 10} ${top - 21} ${x} ${top - 34}Z" fill="url(#gFlame)"/>
+        <path class="flame" d="M${x} ${top - 22} C${x + 4.5} ${top - 15} ${x + 3.5} ${top - 7} ${x} ${top - 7} C${x - 3.5} ${top - 7} ${x - 4.5} ${top - 15} ${x} ${top - 22}Z" fill="#fff8d6"/>
+        <circle class="smoke" cx="${x}" cy="${top - 14}" r="5" fill="#b9c2c9"/>
       </g>`;
     }).join("");
-    return `<svg viewBox="0 0 320 330" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="160" cy="312" rx="150" ry="14" fill="#2f3e4e" opacity=".14"/>
-      <ellipse cx="160" cy="300" rx="146" ry="16" fill="#fff"/><ellipse cx="160" cy="297" rx="146" ry="14" fill="#c4e4f6"/>
-      <g class="bob">
-        <rect x="42" y="214" width="236" height="84" rx="22" fill="#ffd1dc"/>
-        <path d="M42 236 Q42 214 64 214 H256 Q278 214 278 236 V240 Q268 262 256 240 Q244 270 230 240 Q216 262 204 240 Q190 270 176 240 Q162 262 150 240 Q136 270 122 240 Q108 262 96 240 Q84 268 70 240 Q56 258 42 240Z" fill="#ff6f81"/>
-        <circle cx="62" cy="272" r="3" fill="#fff"/><circle cx="96" cy="284" r="3" fill="#ffc94a"/><circle cx="238" cy="276" r="3" fill="#fff"/><circle cx="262" cy="286" r="3" fill="#9fd8bd"/><circle cx="212" cy="288" r="3" fill="#ffc94a"/>
-        <ellipse cx="132" cy="268" rx="4.4" ry="5.6" fill="#2f3e4e"/><ellipse cx="188" cy="268" rx="4.4" ry="5.6" fill="#2f3e4e"/>
-        <circle cx="133.6" cy="266" r="1.5" fill="#fff"/><circle cx="189.6" cy="266" r="1.5" fill="#fff"/>
-        <ellipse cx="116" cy="278" rx="9" ry="5.5" fill="#ff8fa3" opacity=".7"/><ellipse cx="204" cy="278" rx="9" ry="5.5" fill="#ff8fa3" opacity=".7"/>
-        <path d="M152 277 Q160 287 168 277" fill="none" stroke="#2f3e4e" stroke-width="2.6" stroke-linecap="round"/>
-        <rect x="78" y="142" width="164" height="80" rx="20" fill="#fff4d6" stroke="#ffe08a" stroke-width="2"/>
-        <path d="M78 162 Q78 142 98 142 H222 Q242 142 242 162 V166 Q232 190 220 166 Q208 194 196 166 Q184 188 172 166 Q160 196 148 166 Q136 188 124 166 Q112 192 100 166 Q90 186 78 166Z" fill="#8ccdf0"/>
-        <circle cx="108" cy="204" r="3" fill="#ff6f81"/><circle cx="140" cy="212" r="3" fill="#9fd8bd"/><circle cx="182" cy="206" r="3" fill="#ff6f81"/><circle cx="214" cy="212" r="3" fill="#ffc94a"/>
-        <path d="M118 188 q4 -7 8 0 q4 -7 8 0 q-8 10 -16 0Z" fill="#ff6f81"/><path d="M186 188 q4 -7 8 0 q4 -7 8 0 q-8 10 -16 0Z" fill="#ff6f81"/>
+
+    return `<svg viewBox="0 0 460 470" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gPink" x1="0" x2="1"><stop offset="0" stop-color="#ffe3ea"/><stop offset=".5" stop-color="#ffc6d4"/><stop offset="1" stop-color="#f6a6bb"/></linearGradient>
+        <linearGradient id="gCream" x1="0" x2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset=".5" stop-color="#fff2e2"/><stop offset="1" stop-color="#f1dcc6"/></linearGradient>
+        <linearGradient id="gBlush" x1="0" x2="1"><stop offset="0" stop-color="#ffeef2"/><stop offset=".5" stop-color="#ffd3de"/><stop offset="1" stop-color="#f4adc0"/></linearGradient>
+        <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#7a3b4f" stop-opacity="0"/><stop offset="1" stop-color="#7a3b4f" stop-opacity=".16"/></linearGradient>
+        <linearGradient id="gPlate" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fbe9e4"/><stop offset="1" stop-color="#eed5d0"/></linearGradient>
+        <radialGradient id="gFlame" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc94a"/><stop offset="1" stop-color="#ff8f3c"/></radialGradient>
+        <radialGradient id="gGlow"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bPink" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffd3de"/><stop offset="1" stop-color="#ff8fa8"/></radialGradient>
+        <radialGradient id="bButter" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#ffc94a"/></radialGradient>
+        <radialGradient id="bSky" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#d9f0fb"/><stop offset="1" stop-color="#7fc4ec"/></radialGradient>
+        <radialGradient id="bMint" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#dff5e9"/><stop offset="1" stop-color="#8ed1ae"/></radialGradient>
+      </defs>
+
+      ${balloon(46, 168, 30, 37, "bPink", "#ff8fa8", 74, 400, 0)}${balloon(92, 120, 27, 33, "bButter", "#ffc94a", 74, 400, 1)}
+      ${balloon(414, 160, 30, 37, "bSky", "#7fc4ec", 388, 400, 0)}${balloon(368, 110, 27, 33, "bMint", "#8ed1ae", 388, 400, 1)}
+      ${spark(112, 70, 11, "#ffd76a")}${spark(352, 58, 9, "#ff8fa8")}${spark(30, 290, 8, "#8ccdf0")}${spark(432, 270, 10, "#ffd76a")}${spark(250, 28, 7, "#ffffff")}
+
+      <ellipse cx="230" cy="452" rx="190" ry="11" fill="#2f3e4e" opacity=".12"/>
+      <g transform="translate(30 0)">
+        <!-- pedestal -->
+        <path d="M176 400 Q190 418 184 438 H216 Q210 418 224 400Z" fill="url(#gPlate)" stroke="#f3d4cf" stroke-width="1.2"/>
+        <ellipse cx="200" cy="440" rx="62" ry="9" fill="url(#gPlate)" stroke="#f3d4cf" stroke-width="1.2"/>
+        <ellipse cx="200" cy="388" rx="176" ry="17" fill="#eed5d0"/>
+        <ellipse cx="200" cy="384" rx="176" ry="17" fill="url(#gPlate)" stroke="#f3d4cf" stroke-width="1.4"/>
+        <ellipse cx="200" cy="383" rx="150" ry="12" fill="#fff" opacity=".7"/>
+
+        <!-- tier 1: ruffles + pearls -->
+        ${T1.svg}
+        <g clip-path="url(#c1)">${ruffles}</g>
+        <ellipse cx="${CX}" cy="276" rx="${T1.rx}" ry="${RY}" fill="#ffdbe4"/>
+        <ellipse cx="${CX - 50}" cy="272" rx="82" ry="4.6" fill="#fff" opacity=".35"/>
+        ${pearls(276, 382, 23, 4.2, "#fff", "#f4c3d0")}
+
+        <!-- tier 2: cream + rose icing -->
+        ${T2.svg}
+        ${icing(100, 196, 200, "#ff9eb5", true, 3)}
+        ${pearls(200, 278, 17, 3.8, "#fff", "#f3d9c2")}
+
+        <!-- tier 3: blush + cream icing -->
+        ${T3.svg}
+        ${icing(138, 128, 124, "#fffaf0", true, 9)}
+        ${pearls(124, 198, 11, 3.4, "#fff", "#f3b8c8")}
+
+        <!-- fresh flowers tucked between the tiers -->
+        ${leaf(98, 282, 40, 200)}${leaf(92, 292, 38, 150)}${leaf(118, 288, 36, 20)}
+        ${flower(100, 280, 24, "#ff8fa8", "#ffb3c6", "#ffd3de")}
+        ${flower(74, 296, 17, "#ffd76a", "#ffe9a0", "#fff4cf")}
+        ${flower(126, 296, 15, "#ffb3c6", "#ffd3de", "#fff0f4")}
+        ${leaf(298, 202, 34, -20)}${leaf(302, 214, 30, 30)}
+        ${flower(292, 200, 19, "#ffd76a", "#ffe9a0", "#fff4cf")}
+        ${flower(312, 214, 13, "#ff8fa8", "#ffb3c6", "#ffd3de")}
+
         ${candles}
       </g>
     </svg>`;
@@ -497,7 +593,7 @@
       io.unobserve(en.target);
     });
   }, { threshold: .15 });
-  document.querySelectorAll(".reveal:not([data-anim=\"print\"])").forEach((el, i) => {
+  document.querySelectorAll(".reveal").forEach((el, i) => {
     el.style.transitionDelay = (i % 4) * 80 + "ms";
     io.observe(el);
   });
@@ -515,12 +611,6 @@
     }), { threshold: .4 });
     document.querySelectorAll(".kicker").forEach(k => { k.innerHTML = `<span>${k.innerHTML}</span>`; });
     document.querySelectorAll("section h2, .kicker").forEach(n => headIO.observe(n));
-    // The receipt "prints" via a clip-path, so watch its unclipped slot instead of the receipt itself.
-    const slotIO = new IntersectionObserver(es => es.forEach(en => {
-      if (en.isIntersecting) { en.target.firstElementChild.classList.add("in"); slotIO.unobserve(en.target); }
-    }), { threshold: .2 });
-    document.querySelectorAll(".receipt-slot").forEach(n => slotIO.observe(n));
-
     // Hand-drawn doodles that drift at different speeds as you scroll.
     const D = {
       flower: c => `<g fill="${c}"><circle cx="50" cy="24" r="17"/><circle cx="76" cy="43" r="17"/><circle cx="66" cy="74" r="17"/><circle cx="34" cy="74" r="17"/><circle cx="24" cy="43" r="17"/></g><circle cx="50" cy="52" r="13" fill="#ffd76a"/>`,
@@ -534,7 +624,6 @@
       studio: [["star", "#ff8fa3", 64, 5, 12, -.12], ["flower", "#ffd76a", 100, 88, 8, .12], ["heart", "#ffb3c6", 60, 92, 70, -.10], ["squiggle", "#ffffff", 110, 3, 78, .10]],
       wrapped: [["ring", "#ffffff", 90, 4, 10, .12], ["flower", "#ffffff", 120, 89, 68, -.10], ["star", "#ff6f81", 50, 92, 12, .14]],
       palette: [["squiggle", "#ffb3c6", 130, 2, 14, .10], ["star", "#ffd76a", 60, 92, 10, -.12], ["flower", "#8ccdf0", 100, 89, 72, .10], ["heart", "#9fd8bd", 54, 4, 76, -.10]],
-      receipt: [["flower", "#9fd8bd", 110, 5, 10, -.10], ["ring", "#ffb3c6", 80, 90, 18, .12], ["star", "#ffd76a", 56, 92, 72, -.12]],
       letters: [["heart", "#ff8fa3", 60, 4, 12, .12], ["flower", "#ffd76a", 100, 89, 10, -.10], ["squiggle", "#8ccdf0", 110, 90, 68, .10], ["star", "#9fd8bd", 56, 3, 74, -.12]],
       cake: [["star", "#ffd76a", 70, 6, 10, .12], ["flower", "#ff8fa3", 120, 88, 16, -.10], ["ring", "#8ccdf0", 80, 4, 66, -.12], ["heart", "#ffb3c6", 64, 92, 72, .10]],
     };
