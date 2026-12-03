@@ -94,6 +94,26 @@ h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(2.2rem, 6vw, 
 .stat b { display: block; font-family: var(--serif); font-weight: 800; font-size: clamp(2.8rem, 6vw, 4rem); line-height: 1; }
 .stat span { display: block; margin-top: 10px; font-size: .95rem; }
 
+/* palette */
+.palette { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; max-width: 980px; margin: 0 auto; }
+.swatch { width: 170px; text-align: left; background: #fff; border-radius: 14px; padding: 10px 10px 16px; box-shadow: 0 14px 30px -16px rgba(59,29,58,.5); transition: transform .3s; }
+.swatch:hover { transform: translateY(-8px) rotate(-1.5deg); }
+.swatch i { display: block; height: 120px; border-radius: 8px; margin-bottom: 12px; position: relative; overflow: hidden; }
+.swatch i::after { content: ""; position: absolute; width: 90px; height: 90px; right: -22px; bottom: -28px; border-radius: 50%; background: rgba(255,255,255,.28); }
+.swatch b { display: block; font-family: var(--serif); font-size: 1.15rem; padding: 0 4px; }
+.swatch span { display: block; font-size: .85rem; opacity: .75; padding: 4px 4px 0; line-height: 1.45; }
+
+/* receipt */
+.receipt { max-width: 380px; margin: 0 auto; background: #fffdf8; padding: 30px 26px 40px; font-family: 'Courier New', monospace; text-align: left; color: #333; box-shadow: 0 24px 50px -24px rgba(59,29,58,.6); transform: rotate(-1deg); position: relative;
+  --zig: conic-gradient(from -45deg at bottom, transparent 90deg, #fffdf8 0) 0 / 16px 100%; }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: linear-gradient(135deg, #fffdf8 50%, transparent 50%) 0 0 / 14px 10px, linear-gradient(225deg, #fffdf8 50%, transparent 50%) 0 0 / 14px 10px; }
+.receipt h3 { text-align: center; font-size: 1.05rem; letter-spacing: .12em; margin-bottom: 4px; }
+.receipt .rule { border-top: 2px dashed #bbb; margin: 14px 0; }
+.receipt .row { display: flex; justify-content: space-between; gap: 14px; font-size: .88rem; margin: 6px 0; }
+.receipt .row em { font-style: normal; white-space: nowrap; color: var(--rose-deep); }
+.receipt .total { font-weight: 700; text-align: center; font-size: 1.05rem; }
+.receipt .small { text-align: center; font-size: .75rem; opacity: .65; margin-top: 12px; }
+
 /* letters */
 .envelopes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 26px; max-width: 920px; margin: 0 auto; }
 .env { position: relative; height: 150px; background: var(--blush); border: 0; border-radius: 6px; cursor: pointer; font: inherit; color: var(--plum); box-shadow: 0 14px 30px -16px rgba(59,29,58,.55); transition: transform .3s; overflow: hidden; }

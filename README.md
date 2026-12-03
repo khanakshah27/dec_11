@@ -20,4 +20,5 @@ python3 -m http.server 8000
 ## Put it online (free)
 
 * **GitHub Pages:** repo → Settings → Pages → Deploy from branch → `main` / root.
-* **Vercel:** import the repo, framework "Other", no build command.
+* **Vercel:** import the repo, framework "Other", no build command (`vercel.json` is included).
+* **Render:** New → Blueprint → select this repo (`render.yaml` creates a free static site).

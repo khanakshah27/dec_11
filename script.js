@@ -130,6 +130,23 @@
     })(t0);
   }
 
+  // ---------- palette ----------
+  $("paletteTitle").textContent = C.palette.title;
+  $("paletteSub").textContent = C.palette.sub;
+  $("swatches").innerHTML = C.palette.swatches.map(w =>
+    `<div class="swatch reveal"><i style="background:${esc(w.color)}"></i><b>${esc(w.name)}</b><span>${esc(w.text)}</span></div>`).join("");
+
+  // ---------- receipt ----------
+  const RC = C.receipt;
+  $("receiptTitle").textContent = RC.title;
+  $("receiptSub").textContent = RC.sub;
+  $("receiptPaper").innerHTML = `
+    <h3>${esc(RC.store)}</h3><p class="small">${esc(new Date().getFullYear())} &middot; Dec ${esc(C.birthday.day)}</p>
+    <div class="rule"></div>
+    ${RC.items.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><em>${esc(b)}</em></div>`).join("")}
+    <div class="rule"></div><p class="total">${esc(RC.total)}</p>
+    <p class="small">${esc(RC.footer)}</p>`;
+
   // ---------- letters ----------
   $("lettersTitle").textContent = C.letters.title;
   $("lettersSub").textContent = C.letters.sub;
