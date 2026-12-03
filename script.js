@@ -320,8 +320,9 @@
   // ---------- palette ----------
   $("paletteTitle").textContent = C.palette.title;
   $("paletteSub").textContent = C.palette.sub;
-  $("swatches").innerHTML = C.palette.swatches.map(w =>
-    `<div class="swatch reveal"><i style="background:${esc(w.color)}"></i><b>${esc(w.name)}</b><span>${esc(w.text)}</span></div>`).join("");
+  const SIZES = [172, 190, 160, 182, 174];
+  $("swatches").innerHTML = C.palette.swatches.map((w, i) =>
+    `<div class="swatch reveal"><i style="--c:${esc(w.color)};--d:${SIZES[i % SIZES.length]}px"><b>${esc(w.name)}</b></i><span>${esc(w.text)}</span></div>`).join("");
 
   // ---------- receipt ----------
   const RC = C.receipt;
@@ -445,13 +446,13 @@
     if (reduceMotion) { done(); return; }
 
     const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
-    const palette = ["#ffd9e2", "#ffc2d1", "#ffaec3", "#ff9db4"]; // shades of pastel pink
+    const palette = ["#ffe6ec", "#ffbdce", "#ff94ae", "#f2668b"]; // pale to deep rose, clearly different
     const base = Math.min(W, H);
     const dots = palette.map(color => {
       const size = base * rand(.42, .62);
       const d = document.createElement("div");
       d.className = "dot";
-      d.style.cssText = `width:${size}px;height:${size}px;background:${color};opacity:.92`;
+      d.style.cssText = `width:${size}px;height:${size}px;background:${color};opacity:.95`;
       el.appendChild(d);
       return { d, size };
     });
@@ -478,7 +479,7 @@
     }).then(() => {
       const big = document.createElement("div");
       big.className = "dot";
-      big.style.cssText = `width:${base * .4}px;height:${base * .4}px;background:#ffc2d1;transform:${pos(base * .4, cx, cy)};z-index:2`;
+      big.style.cssText = `width:${base * .4}px;height:${base * .4}px;background:#ffbdce;transform:${pos(base * .4, cx, cy)};z-index:2`;
       el.appendChild(big);
       dots.forEach(({ d }) => d.style.opacity = 0);
       const bs = base * .4, grow = Math.hypot(W, H) / bs * 1.05;
