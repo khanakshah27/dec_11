@@ -17,7 +17,6 @@ window.CONTENT = {
   photos: [
     { src: "photos/02.jpg", caption: "That smile, always" },
     { src: "photos/03.jpg", caption: "Our favourite trip" },
-    { src: "photos/04.jpg", caption: "Chai & chatter" },
     { src: "photos/05.jpg", caption: "Festival glow" },
     { src: "photos/06.jpg", caption: "Just us" },
     { src: "photos/07.jpg", caption: "Caught laughing" },
@@ -55,7 +54,6 @@ window.CONTENT = {
       { n: 365, label: "days you worried about us anyway" },
       { n: 1200, label: "times you asked “did you eat?”" },
       { n: 48, label: "canvases brought to life" },
-      { n: 99, label: "“just one more store” promises" },
     ],
   },
 
@@ -100,15 +98,23 @@ window.CONTENT = {
     footer: "No returns. No exchanges. You're stuck with us.",
   },
 
+  canvas: {
+    title: "The Painting",
+    sub: "Every artist deserves a portrait. Press the brush and watch it come alive.",
+    // Put her picture in the /images folder. The first one that exists is used.
+    images: ["images/monika.jpg", "images/monika.jpeg", "images/monika.png"],
+    signature: "for Monika, with love",
+  },
+
   palette: {
     title: "Monika's Palette",
     sub: "If your love were colours.",
     swatches: [
-      { color: "#d9577a", name: "Rose", text: "Your warmth, the first colour of home." },
-      { color: "#f4b942", name: "Marigold", text: "Your laughter, bright and impossible to ignore." },
-      { color: "#a7c4a0", name: "Sage", text: "Your calm, the steadiness we lean on." },
-      { color: "#3b1d3a", name: "Midnight plum", text: "Your depth, and everything you quietly carry." },
-      { color: "#8fb6d9", name: "Sky", text: "Your dreams, always bigger than the canvas." },
+      { color: "#ff6f81", name: "Coral", text: "Your warmth, the first colour of home." },
+      { color: "#ffc94a", name: "Marigold", text: "Your laughter, bright and impossible to ignore." },
+      { color: "#9fd8bd", name: "Mint", text: "Your calm, the steadiness we lean on." },
+      { color: "#8ccdf0", name: "Sky", text: "Your dreams, always bigger than the canvas." },
+      { color: "#ffb3c6", name: "Blush", text: "Your tenderness, in every little thing you do." },
     ],
   },
 };

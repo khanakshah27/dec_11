@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Happy Birthday!</title>
-  <meta name="description" content="A birthday website, made with love.">
-  <meta name="theme-color" content="#fff6ec">
+  <meta name="description" content="A birthday website, painted with love.">
+  <meta name="theme-color" content="#fffaf2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=Parisienne&family=Cutive+Mono&display=swap" rel="stylesheet">
@@ -13,10 +13,12 @@
 </head>
 <body class="intro-on">
   <div class="intro" id="intro" aria-hidden="true"></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
   <nav class="nav" id="nav" aria-label="Sections">
     <a href="#album">Album</a>
+    <a href="#studio">Painting</a>
     <a href="#recipe">Recipe</a>
     <a href="#wrapped">Wrapped</a>
     <a href="#palette">Palette</a>
@@ -26,13 +28,35 @@
   </nav>
 
   <header class="hero" id="top">
-    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <div class="hero-art" aria-hidden="true">
+      <span class="shape sh1"></span><span class="shape sh2"></span><span class="shape sh3"></span><span class="shape sh4"></span>
+      <svg class="badge" viewBox="0 0 200 200">
+        <defs><path id="circ" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
+        <circle cx="100" cy="100" r="98" fill="#fff" opacity=".7"/>
+        <text><textPath href="#circ" textLength="470" lengthAdjust="spacing">HAPPY BIRTHDAY ✦ DECEMBER 11 ✦ HAPPY BIRTHDAY ✦ </textPath></text>
+        <path d="M100 126 C70 104 78 78 100 90 C122 78 130 104 100 126Z" fill="#ff6f81"/>
+      </svg>
+    </div>
     <p class="eyebrow" id="eyebrow"></p>
-    <h1><span class="hb">Happy Birthday</span><span class="who" id="who"></span></h1>
+    <h1>
+      <span class="hb">Happy Birthday</span>
+      <span class="who"><span id="who"></span>
+        <svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M4 16 C50 2 120 26 190 10 S280 8 296 14" fill="none" stroke="#ffc94a" stroke-width="9" stroke-linecap="round"/></svg>
+      </span>
+    </h1>
     <p class="lede" id="lede"></p>
     <button class="btn" id="partyBtn">Let's party 🎉</button>
     <a class="scroll" href="#album" aria-label="Scroll down">↓</a>
   </header>
+
+  <div class="ribbons" aria-hidden="true">
+    <div class="ribbon r1"><div class="track">
+      <span>Happy Birthday Monika ✦ Paint ✦ Shop ✦ Laugh ✦ Love ✦ </span><span>Happy Birthday Monika ✦ Paint ✦ Shop ✦ Laugh ✦ Love ✦ </span><span>Happy Birthday Monika ✦ Paint ✦ Shop ✦ Laugh ✦ Love ✦ </span><span>Happy Birthday Monika ✦ Paint ✦ Shop ✦ Laugh ✦ Love ✦ </span>
+    </div></div>
+    <div class="ribbon r2"><div class="track rev">
+      <span>Art ✦ Colour ✦ Joy ✦ December 11 ✦ Art ✦ Colour ✦ Joy ✦ December 11 ✦ </span><span>Art ✦ Colour ✦ Joy ✦ December 11 ✦ Art ✦ Colour ✦ Joy ✦ December 11 ✦ </span><span>Art ✦ Colour ✦ Joy ✦ December 11 ✦ Art ✦ Colour ✦ Joy ✦ December 11 ✦ </span><span>Art ✦ Colour ✦ Joy ✦ December 11 ✦ Art ✦ Colour ✦ Joy ✦ December 11 ✦ </span>
+    </div></div>
+  </div>
 
   <main>
     <section id="album" class="section">
@@ -42,40 +66,77 @@
       <div class="album" id="albumGrid"></div>
     </section>
 
-    <section id="recipe" class="section tinted">
+    <section id="studio" class="section band sky">
       <p class="kicker">Chapter two</p>
+      <h2 id="canvasTitle"></h2>
+      <p class="sub" id="canvasSub"></p>
+      <div class="stage">
+        <div class="easel">
+          <div class="board" id="board">
+            <canvas id="paint" aria-label="A painting being painted"></canvas>
+            <p class="board-hint" id="boardHint">your canvas awaits</p>
+            <div class="brush" id="brush" aria-hidden="true">
+              <svg viewBox="0 0 60 150"><rect x="25" y="52" width="10" height="96" rx="5" fill="#f2c88f"/><rect x="22" y="38" width="16" height="22" rx="3" fill="#cfd8de"/><path d="M22 40 C20 14 30 2 30 2 C30 2 40 14 38 40Z" id="brushTip" fill="#ff6f81"/></svg>
+            </div>
+            <p class="signature" id="signature"></p>
+            <span class="sheen"></span>
+          </div>
+          <span class="ledge"></span>
+          <i class="leg l1"></i><i class="leg l2"></i><i class="leg l3"></i>
+        </div>
+        <div class="pal-side">
+          <div class="pal" id="pal">
+            <span class="dab" style="--c:#ff6f81;left:14%;top:30%"></span>
+            <span class="dab" style="--c:#ffc94a;left:28%;top:10%"></span>
+            <span class="dab" style="--c:#9fd8bd;left:50%;top:6%"></span>
+            <span class="dab" style="--c:#8ccdf0;left:72%;top:14%"></span>
+            <span class="dab" style="--c:#ffb3c6;left:82%;top:40%"></span>
+            <span class="dab" style="--c:#fff4d6;left:70%;top:68%"></span>
+            <span class="hole"></span>
+          </div>
+          <div class="brushes" aria-hidden="true"><i style="--c:#ff6f81"></i><i style="--c:#8ccdf0"></i><i style="--c:#ffc94a"></i></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="paintBtn">Start painting 🎨</button>
+      </div>
+      <p class="tiny" id="paintHint"></p>
+    </section>
+
+    <section id="recipe" class="section">
+      <p class="kicker">Chapter three</p>
       <div class="recipe-card" id="recipeCard"></div>
     </section>
 
-    <section id="wrapped" class="section dark">
-      <p class="kicker">Chapter three</p>
+    <section id="wrapped" class="section band warm">
+      <p class="kicker">Chapter four</p>
       <h2 id="wrappedTitle"></h2>
       <p class="sub" id="wrappedSub"></p>
       <div class="stats" id="stats"></div>
     </section>
 
     <section id="palette" class="section">
-      <p class="kicker">Chapter four</p>
+      <p class="kicker">Chapter five</p>
       <h2 id="paletteTitle"></h2>
       <p class="sub" id="paletteSub"></p>
       <div class="palette" id="swatches"></div>
     </section>
 
-    <section id="receipt" class="section tinted">
-      <p class="kicker">Chapter five</p>
+    <section id="receipt" class="section band mint">
+      <p class="kicker">Chapter six</p>
       <h2 id="receiptTitle"></h2>
       <p class="sub" id="receiptSub"></p>
       <div class="receipt reveal" id="receiptPaper"></div>
     </section>
 
     <section id="letters" class="section">
-      <p class="kicker">Chapter six</p>
+      <p class="kicker">Chapter seven</p>
       <h2 id="lettersTitle"></h2>
       <p class="sub" id="lettersSub"></p>
       <div class="envelopes" id="envelopes"></div>
     </section>
 
-    <section id="cake" class="section cake-section">
+    <section id="cake" class="section band peach cake-section">
       <p class="kicker">The finale</p>
       <h2 id="cakeTitle"></h2>
       <p class="sub" id="cakeSub"></p>
