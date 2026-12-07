@@ -15,12 +15,12 @@ window.CONTENT = {
   // Photo album. Put images in /photos and list them here.
   // If a file is missing, a pretty placeholder shows instead.
   photos: [
+    { src: "photos/01.jpg", caption: "Always by my side" },
     { src: "photos/02.jpg", caption: "That smile, always" },
     { src: "photos/03.jpg", caption: "Fun times" },
+    { src: "photos/04.jpg", caption: "Caught laughing" },
     { src: "photos/05.jpg", caption: "Festival glow" },
     { src: "photos/06.jpg", caption: "Just us" },
-    { src: "photos/07.jpg", caption: "Caught laughing" },
-    { src: "photos/08.jpg", caption: "Family forever" },
   ],
 
   wrapped: {
