@@ -74,17 +74,35 @@
   // ---------- photo collage ----------
   $("collageTitle").textContent = C.collage.title;
   $("collageSub").textContent = C.collage.sub;
-  C.collage.photos.forEach((src, i) => {
+  const IMG_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
+  const probe = src => new Promise(res => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = src; });
+  async function listPhotos() {
+    const { repo, folder } = C.collage;
+    try { // every image in the folder, whatever it is called
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/${folder}`);
+      if (!r.ok) throw 0;
+      const files = (await r.json()).filter(f => f.type === "file" && IMG_RE.test(f.name)).map(f => `${folder}/${f.name}`);
+      if (files.length) return files.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    } catch (e) { /* offline or rate-limited: fall back to numbered files */ }
+    const found = []; let miss = 0;
+    for (let n = 1; n <= 80 && miss < 3; n++) {
+      const name = `${folder}/${String(n).padStart(2, "0")}.jpg`;
+      if (await probe(name)) { found.push(name); miss = 0; } else miss++;
+    }
+    return found;
+  }
+  listPhotos().then(list => list.forEach((src, i) => {
     const fig = document.createElement("figure");
     fig.className = "cl reveal"; fig.dataset.anim = "pop";
     fig.style.setProperty("--rot", (i % 2 ? 5 : -5) + "deg");
     fig.style.setProperty("--tilt", [-1.6, 1.2, -.8, 1.7, -1.2, .9][i % 6] + "deg");
     const img = new Image();
-    img.src = src; img.alt = "A favourite moment"; img.loading = "lazy"; img.decoding = "async";
+    img.src = src; img.alt = "A favourite moment";
     img.onerror = () => fig.remove();
     fig.appendChild(img);
     $("collage-grid").appendChild(fig);
-  });
+    requestAnimationFrame(() => io.observe(fig));
+  }));
 
   // ---------- the painting ----------
   const PW = 1000, PH = 1250;

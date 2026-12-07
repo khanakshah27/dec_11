@@ -12,11 +12,12 @@ window.CONTENT = {
     line: "A little gallery of the internet, painted just for you.",
   },
 
-  // Photo collage. Every image listed here appears in the collage (files live in /photos).
+  // Photo collage. Nothing to list: every image in the /photos folder shows up automatically.
   collage: {
     title: "Little Moments",
     sub: "A few of our favourite frames.",
-    photos: ["photos/01.jpg", "photos/02.jpg", "photos/03.jpg", "photos/04.jpg", "photos/05.jpg", "photos/06.jpg"],
+    repo: "khanakshah27/dec_11",   // used to read the photos folder on GitHub
+    folder: "photos",
   },
 
   wrapped: {
