@@ -71,51 +71,19 @@
     });
   }
 
-  // ---------- scratch-off coupons ----------
-  const SC = C.scratch;
-  $("scratchTitle").textContent = SC.title;
-  $("scratchSub").textContent = SC.sub;
-  const tally = $("scratchTally");
-  let revealed = 0;
-  const wrapEl = $("coupons");
-  SC.cards.forEach((card, i) => {
-    const el = document.createElement("div");
-    el.className = "sc reveal"; el.dataset.anim = "pop"; el.style.setProperty("--rot", (i % 2 ? 6 : -6) + "deg");
-    el.tabIndex = 0; el.setAttribute("aria-label", "Coupon: " + card.prize + " (press Enter to reveal)");
-    el.innerHTML = `<div class="sc-under"><i>${card.icon}</i><p>${esc(card.prize)}</p></div><canvas class="sc-foil"></canvas>`;
-    wrapEl.appendChild(el);
-    const cv = el.querySelector("canvas"), g = cv.getContext("2d");
-    const W = 360, H = 240; cv.width = W; cv.height = H;
-    const f = g.createLinearGradient(0, 0, W, H);
-    f.addColorStop(0, "#e9c98b"); f.addColorStop(.35, "#f6e3b4"); f.addColorStop(.6, "#d9a9b5"); f.addColorStop(1, "#e9c98b");
-    g.fillStyle = f; g.fillRect(0, 0, W, H);
-    for (let k = 0; k < 120; k++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .35})`; g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 3, 2 + Math.random() * 3); }
-    g.strokeStyle = "rgba(120,80,60,.35)"; g.setLineDash([7, 6]); g.lineWidth = 2; g.strokeRect(10, 10, W - 20, H - 20); g.setLineDash([]);
-    g.fillStyle = "rgba(90,55,45,.78)"; g.textAlign = "center";
-    g.font = "64px Parisienne, cursive"; g.fillText(SC.hint, W / 2, H / 2 + 8);
-    g.font = "26px Lora, serif"; g.fillText("✦ " + (i + 1) + " of " + SC.cards.length + " ✦", W / 2, H / 2 + 58);
-    let down = false, moves = 0, done = false;
-    const finish = () => {
-      if (done) return; done = true; el.classList.add("done"); revealed++;
-      const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 70);
-      tally.textContent = revealed === SC.cards.length ? "All six claimed. Valid forever, no expiry. ♥" : `${revealed} of ${SC.cards.length} claimed`;
-      if (revealed === SC.cards.length) setTimeout(() => burst(innerWidth / 2, innerHeight / 2, 220), 300);
-    };
-    const cleared = () => {
-      const d = g.getImageData(0, 0, W, H).data; let n = 0, t = 0;
-      for (let p = 3; p < d.length; p += 64) { t++; if (d[p] < 40) n++; }
-      return n / t;
-    };
-    const scratch = e => {
-      const r = cv.getBoundingClientRect();
-      g.globalCompositeOperation = "destination-out";
-      g.beginPath(); g.arc((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, 24, 0, 7); g.fill();
-      if (++moves % 6 === 0 && cleared() > .45) finish();
-    };
-    cv.addEventListener("pointerdown", e => { down = true; cv.setPointerCapture(e.pointerId); scratch(e); });
-    cv.addEventListener("pointermove", e => { if (down) scratch(e); });
-    cv.addEventListener("pointerup", () => { down = false; if (cleared() > .45) finish(); });
-    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(); } });
+  // ---------- photo collage ----------
+  $("collageTitle").textContent = C.collage.title;
+  $("collageSub").textContent = C.collage.sub;
+  C.collage.photos.forEach((src, i) => {
+    const fig = document.createElement("figure");
+    fig.className = "cl reveal"; fig.dataset.anim = "pop";
+    fig.style.setProperty("--rot", (i % 2 ? 5 : -5) + "deg");
+    fig.style.setProperty("--tilt", [-1.6, 1.2, -.8, 1.7, -1.2, .9][i % 6] + "deg");
+    const img = new Image();
+    img.src = src; img.alt = "A favourite moment"; img.loading = "lazy"; img.decoding = "async";
+    img.onerror = () => fig.remove();
+    fig.appendChild(img);
+    $("collage-grid").appendChild(fig);
   });
 
   // ---------- the painting ----------
@@ -647,7 +615,7 @@
       heart: c => `<path d="M50 88 C10 60 14 22 36 22 C44 22 48 28 50 32 C52 28 56 22 64 22 C86 22 90 60 50 88Z" fill="${c}"/>`,
     };
     const DECO = {
-      scratch: [["flower", "#f2a0b0", 110, 3, 6, .10], ["star", "#e9c98b", 70, 90, 14, -.14], ["squiggle", "#f6eee6", 120, 90, 62, .08], ["ring", "#e9c98b", 80, 2, 72, -.10]],
+      collage: [["flower", "#f2a0b0", 110, 3, 6, .10], ["star", "#e9c98b", 70, 90, 14, -.14], ["squiggle", "#f6eee6", 120, 90, 62, .08], ["ring", "#e9c98b", 80, 2, 72, -.10]],
       studio: [["star", "#f2a0b0", 64, 5, 12, -.12], ["flower", "#e9c98b", 100, 88, 8, .12], ["heart", "#f2a0b0", 60, 92, 70, -.10], ["squiggle", "#f6eee6", 110, 3, 78, .10]],
       wrapped: [["ring", "#f6eee6", 90, 4, 10, .12], ["flower", "#f6eee6", 120, 89, 68, -.10], ["star", "#f2a0b0", 50, 92, 12, .14]],
       palette: [["squiggle", "#f2a0b0", 130, 2, 14, .10], ["star", "#e9c98b", 60, 92, 10, -.12], ["flower", "#f6eee6", 100, 89, 72, .10], ["heart", "#e9c98b", 54, 4, 76, -.10]],

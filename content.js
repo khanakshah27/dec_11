@@ -12,19 +12,11 @@ window.CONTENT = {
     line: "A little gallery of the internet, painted just for you.",
   },
 
-  // Scratch-off coupons. Edit the prizes freely.
-  scratch: {
-    title: "Scratch & Reveal",
-    sub: "Six little coupons, valid forever. Scratch each one to claim it.",
-    hint: "scratch me",
-    cards: [
-      { icon: "🍽️", prize: "One dinner out. You pick the place, I pay." },
-      { icon: "🛍️", prize: "A shopping trip. Zero guilt, zero questions." },
-      { icon: "🛋️", prize: "A whole day of no chores. We've got it." },
-      { icon: "🎨", prize: "A fresh set of paints and canvases, on me." },
-      { icon: "📞", prize: "One long phone call. I'll listen to everything." },
-      { icon: "🤗", prize: "One extra-long hug, redeemable anytime." },
-    ],
+  // Photo collage. Every image listed here appears in the collage (files live in /photos).
+  collage: {
+    title: "Little Moments",
+    sub: "A few of our favourite frames.",
+    photos: ["photos/01.jpg", "photos/02.jpg", "photos/03.jpg", "photos/04.jpg", "photos/05.jpg", "photos/06.jpg"],
   },
 
   wrapped: {
