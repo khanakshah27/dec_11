@@ -12,16 +12,20 @@ window.CONTENT = {
     line: "A little gallery of the internet, painted just for you.",
   },
 
-  // Photo album. Put images in /photos and list them here.
-  // If a file is missing, a pretty placeholder shows instead.
-  photos: [
-    { src: "photos/01.jpg", caption: "Always by my side" },
-    { src: "photos/02.jpg", caption: "That smile, always" },
-    { src: "photos/03.jpg", caption: "Fun times" },
-    { src: "photos/04.jpg", caption: "Caught laughing" },
-    { src: "photos/05.jpg", caption: "Festival glow" },
-    { src: "photos/06.jpg", caption: "Just us" },
-  ],
+  // Scratch-off coupons. Edit the prizes freely.
+  scratch: {
+    title: "Scratch & Reveal",
+    sub: "Six little coupons, valid forever. Scratch each one to claim it.",
+    hint: "scratch me",
+    cards: [
+      { icon: "🍽️", prize: "One dinner out. You pick the place, I pay." },
+      { icon: "🛍️", prize: "A shopping trip. Zero guilt, zero questions." },
+      { icon: "🛋️", prize: "A whole day of no chores. We've got it." },
+      { icon: "🎨", prize: "A fresh set of paints and canvases, on me." },
+      { icon: "📞", prize: "One long phone call. I'll listen to everything." },
+      { icon: "🤗", prize: "One extra-long hug, redeemable anytime." },
+    ],
+  },
 
   wrapped: {
     title: "Mumma, Wrapped",
@@ -63,6 +67,8 @@ window.CONTENT = {
     sub: "Every artist deserves a portrait. Press the brush and watch it come alive.",
     // Put her picture in the /images folder. The first one that exists is used.
     images: ["images/mumma.jpg", "images/mumma.jpeg", "images/mumma.png", "images/monika.jpg", "images/monika.jpeg", "images/monika.png"],
+    // Which part of the photo to paint (fractions of the photo): left, top, width. Height follows the 4:5 canvas.
+    focus: { x: 0.2, y: 0.04, w: 0.62 },
     signature: "for Mumma, with love",
   },
 
@@ -80,7 +86,7 @@ window.CONTENT = {
 
   // Big lines that light up word by word as you scroll. *Asterisks* colour a word.
   interludes: [
-    "Every photo is a little *brushstroke* of a life beautifully lived.",
+    "Every day with you is a little *brushstroke* of a life beautifully lived.",
     "Now close your eyes, take a deep breath, and make a *wish*.",
   ],
 };

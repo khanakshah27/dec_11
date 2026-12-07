@@ -71,42 +71,55 @@
     });
   }
 
-  // ---------- album + lightbox ----------
-  const grid = $("albumGrid");
-  C.photos.forEach((p, i) => {
-    const w = document.createElement("div");
-    w.className = "pw reveal"; w.dataset.anim = "pop"; w.style.setProperty("--rot", (i % 2 ? 8 : -8) + "deg");
-    const b = document.createElement("button");
-    b.className = "polaroid";
-    b.innerHTML = `<div class="ph placeholder"><span>${esc(p.caption)}</span></div><div class="cap">${esc(p.caption)}</div>`;
-    const ph = b.firstElementChild;
-    const img = new Image();
-    img.onload = () => { ph.classList.remove("placeholder"); ph.innerHTML = ""; ph.style.backgroundImage = `url("${p.src}")`; p.ok = true; };
-    img.src = p.src;
-    b.addEventListener("click", () => openLb(i));
-    w.appendChild(b);
-    grid.appendChild(w);
+  // ---------- scratch-off coupons ----------
+  const SC = C.scratch;
+  $("scratchTitle").textContent = SC.title;
+  $("scratchSub").textContent = SC.sub;
+  const tally = $("scratchTally");
+  let revealed = 0;
+  const wrapEl = $("coupons");
+  SC.cards.forEach((card, i) => {
+    const el = document.createElement("div");
+    el.className = "sc reveal"; el.dataset.anim = "pop"; el.style.setProperty("--rot", (i % 2 ? 6 : -6) + "deg");
+    el.tabIndex = 0; el.setAttribute("aria-label", "Coupon: " + card.prize + " (press Enter to reveal)");
+    el.innerHTML = `<div class="sc-under"><i>${card.icon}</i><p>${esc(card.prize)}</p></div><canvas class="sc-foil"></canvas>`;
+    wrapEl.appendChild(el);
+    const cv = el.querySelector("canvas"), g = cv.getContext("2d");
+    const W = 360, H = 240; cv.width = W; cv.height = H;
+    const f = g.createLinearGradient(0, 0, W, H);
+    f.addColorStop(0, "#e9c98b"); f.addColorStop(.35, "#f6e3b4"); f.addColorStop(.6, "#d9a9b5"); f.addColorStop(1, "#e9c98b");
+    g.fillStyle = f; g.fillRect(0, 0, W, H);
+    for (let k = 0; k < 120; k++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .35})`; g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 3, 2 + Math.random() * 3); }
+    g.strokeStyle = "rgba(120,80,60,.35)"; g.setLineDash([7, 6]); g.lineWidth = 2; g.strokeRect(10, 10, W - 20, H - 20); g.setLineDash([]);
+    g.fillStyle = "rgba(90,55,45,.78)"; g.textAlign = "center";
+    g.font = "64px Parisienne, cursive"; g.fillText(SC.hint, W / 2, H / 2 + 8);
+    g.font = "26px Lora, serif"; g.fillText("✦ " + (i + 1) + " of " + SC.cards.length + " ✦", W / 2, H / 2 + 58);
+    let down = false, moves = 0, done = false;
+    const finish = () => {
+      if (done) return; done = true; el.classList.add("done"); revealed++;
+      const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 70);
+      tally.textContent = revealed === SC.cards.length ? "All six claimed. Valid forever, no expiry. ♥" : `${revealed} of ${SC.cards.length} claimed`;
+      if (revealed === SC.cards.length) setTimeout(() => burst(innerWidth / 2, innerHeight / 2, 220), 300);
+    };
+    const cleared = () => {
+      const d = g.getImageData(0, 0, W, H).data; let n = 0, t = 0;
+      for (let p = 3; p < d.length; p += 64) { t++; if (d[p] < 40) n++; }
+      return n / t;
+    };
+    const scratch = e => {
+      const r = cv.getBoundingClientRect();
+      g.globalCompositeOperation = "destination-out";
+      g.beginPath(); g.arc((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, 24, 0, 7); g.fill();
+      if (++moves % 6 === 0 && cleared() > .45) finish();
+    };
+    cv.addEventListener("pointerdown", e => { down = true; cv.setPointerCapture(e.pointerId); scratch(e); });
+    cv.addEventListener("pointermove", e => { if (down) scratch(e); });
+    cv.addEventListener("pointerup", () => { down = false; if (cleared() > .45) finish(); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(); } });
   });
 
-  let cur = 0;
-  const lb = $("lightbox");
-  function showLb() {
-    const p = C.photos[cur];
-    const el = $("lbImg");
-    el.style.backgroundImage = p.ok ? `url("${p.src}")` : "none";
-    el.textContent = p.ok ? "" : "your photo here";
-    $("lbCap").textContent = p.caption;
-  }
-  function openLb(i) { cur = i; showLb(); lb.hidden = false; document.body.style.overflow = "hidden"; }
-  function closeLb() { lb.hidden = true; document.body.style.overflow = ""; }
-  const step = d => { cur = (cur + d + C.photos.length) % C.photos.length; showLb(); };
-  $("lbClose").onclick = closeLb;
-  $("lbPrev").onclick = () => step(-1);
-  $("lbNext").onclick = () => step(1);
-  lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
-
   // ---------- the painting ----------
-  const PW = 800, PH = 1000;
+  const PW = 1000, PH = 1250;
   const pc = $("paint"), pctx = pc.getContext("2d");
   pc.width = PW; pc.height = PH;
   $("canvasTitle").textContent = C.canvas.title;
@@ -169,9 +182,16 @@
     let c = document.createElement("canvas"); c.width = PW; c.height = PH;
     let ok = false;
     if (img) {
-      const r = Math.max(PW / img.width, PH / img.height), w = img.width * r, h = img.height * r;
       const g = c.getContext("2d");
-      g.drawImage(img, (PW - w) / 2, (PH - h) * .3, w, h); // favour the top, where faces are
+      g.imageSmoothingQuality = "high";
+      const F = C.canvas.focus;
+      if (F) { // zoom in on the face: crop a 4:5 window out of the photo
+        const sw = img.width * F.w, sh = sw * PH / PW;
+        g.drawImage(img, img.width * F.x, img.height * F.y, sw, sh, 0, 0, PW, PH);
+      } else {
+        const r = Math.max(PW / img.width, PH / img.height), w = img.width * r, h = img.height * r;
+        g.drawImage(img, (PW - w) / 2, (PH - h) * .3, w, h);
+      }
       try { g.getImageData(0, 0, 1, 1); ok = true; } catch (e) { /* file:// blocks reading pixels */ }
     }
     if (!ok) {
@@ -201,7 +221,7 @@
   }
 
   // Big, loose strokes first, then ever finer ones only where the picture still differs.
-  const LAYERS = [{ s: 64, dur: 1.4 }, { s: 38, dur: 1.9 }, { s: 22, dur: 2.3 }, { s: 12, dur: 2.3 }, { s: 6, dur: 1.9 }];
+  const LAYERS = [{ s: 64, dur: 1.4 }, { s: 38, dur: 1.9 }, { s: 22, dur: 2.3 }, { s: 12, dur: 2.3 }, { s: 6, dur: 1.9 }, { s: 3, dur: 1.7 }];
   function planStrokes(src) {
     let prev = null;
     return LAYERS.map(L => {
@@ -219,6 +239,7 @@
         const ang = Math.hypot(gx, gy) > 6 ? Math.atan2(gy, gx) + Math.PI / 2 : -.7 + rand(-.4, .4);
         list.push({ x: px, y: py, c, ang, s: L.s * rand(.85, 1.25) });
       }
+      if (list.length > 90000) list.length = 90000;
       for (let i = list.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [list[i], list[j]] = [list[j], list[i]]; }
       prev = smp;
       return { dur: L.dur, list };
@@ -279,6 +300,13 @@
         if (me !== token) return;
       }
     }
+    // A last glaze of the real photo, so every detail comes through sharp.
+    for (let k = 0; k < 8 && me === token; k++) {
+      pctx.globalAlpha = .13; pctx.drawImage(src, 0, 0, PW, PH);
+      if (!reduceMotion) await new Promise(r => setTimeout(r, 90));
+    }
+    pctx.globalAlpha = 1;
+    if (me !== token) return;
     board.classList.remove("painting"); board.classList.add("done");
     dabs.forEach(d => d.classList.remove("hot"));
     paintBtn.disabled = false; paintBtn.textContent = "Paint it again 🎨";
@@ -579,9 +607,7 @@
 
   // ---------- keyboard ----------
   addEventListener("keydown", e => {
-    if (e.key === "Escape") { closeLb(); lm.hidden = true; }
-    if (!lb.hidden && e.key === "ArrowLeft") step(-1);
-    if (!lb.hidden && e.key === "ArrowRight") step(1);
+    if (e.key === "Escape") lm.hidden = true;
   });
 
   // ---------- scroll reveal ----------
@@ -621,7 +647,7 @@
       heart: c => `<path d="M50 88 C10 60 14 22 36 22 C44 22 48 28 50 32 C52 28 56 22 64 22 C86 22 90 60 50 88Z" fill="${c}"/>`,
     };
     const DECO = {
-      album: [["flower", "#f2a0b0", 110, 3, 6, .10], ["star", "#e9c98b", 70, 90, 14, -.14], ["squiggle", "#f6eee6", 120, 90, 62, .08], ["ring", "#e9c98b", 80, 2, 72, -.10]],
+      scratch: [["flower", "#f2a0b0", 110, 3, 6, .10], ["star", "#e9c98b", 70, 90, 14, -.14], ["squiggle", "#f6eee6", 120, 90, 62, .08], ["ring", "#e9c98b", 80, 2, 72, -.10]],
       studio: [["star", "#f2a0b0", 64, 5, 12, -.12], ["flower", "#e9c98b", 100, 88, 8, .12], ["heart", "#f2a0b0", 60, 92, 70, -.10], ["squiggle", "#f6eee6", 110, 3, 78, .10]],
       wrapped: [["ring", "#f6eee6", 90, 4, 10, .12], ["flower", "#f6eee6", 120, 89, 68, -.10], ["star", "#f2a0b0", 50, 92, 12, .14]],
       palette: [["squiggle", "#f2a0b0", 130, 2, 14, .10], ["star", "#e9c98b", 60, 92, 10, -.12], ["flower", "#f6eee6", 100, 89, 72, .10], ["heart", "#e9c98b", 54, 4, 76, -.10]],
@@ -680,14 +706,6 @@
     addEventListener("resize", schedule);
     update();
 
-    // Highlight the nav link for the section in view.
-    const links = new Map([...document.querySelectorAll(".nav a")].map(a => [a.getAttribute("href").slice(1), a]));
-    const spy = new IntersectionObserver(es => es.forEach(en => {
-      if (!en.isIntersecting) return;
-      links.forEach(a => a.classList.remove("active"));
-      const a = links.get(en.target.id); if (a) a.classList.add("active");
-    }), { rootMargin: "-45% 0px -50% 0px" });
-    links.forEach((_, id) => { const s = $(id); if (s) spy.observe(s); });
   })();
 
   // ---------- intro: broad brushstrokes paint the screen, a line appears, then the paint wipes away ----------

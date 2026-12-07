@@ -16,15 +16,6 @@
   <div class="progress" id="progress" aria-hidden="true"></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#album">Album</a>
-    <a href="#studio">Painting</a>
-    <a href="#wrapped">Wrapped</a>
-    <a href="#palette">Palette</a>
-    <a href="#letters">Letters</a>
-    <a href="#cake">Cake</a>
-  </nav>
-
   <header class="hero" id="top">
     <div class="hero-art" aria-hidden="true">
       <span class="shape sh1"></span><span class="shape sh2"></span><span class="shape sh3"></span><span class="shape sh4"></span>
@@ -44,7 +35,7 @@
     </h1>
     <p class="lede" id="lede"></p>
     <button class="btn" id="partyBtn">Let's party 🎉</button>
-    <a class="scroll" href="#album" aria-label="Scroll down">↓</a>
+    <a class="scroll" href="#scratch" aria-label="Scroll down">↓</a>
   </header>
 
   <div class="ribbons" aria-hidden="true">
@@ -57,11 +48,12 @@
   </div>
 
   <main>
-    <section id="album" class="section">
+    <section id="scratch" class="section">
       <p class="kicker">Chapter one</p>
-      <h2>The Photo Album</h2>
-      <p class="sub">Little moments, big love. Tap a photo.</p>
-      <div class="album" id="albumGrid"></div>
+      <h2 id="scratchTitle"></h2>
+      <p class="sub" id="scratchSub"></p>
+      <div class="coupons" id="coupons"></div>
+      <p class="tiny" id="scratchTally"></p>
     </section>
 
     <section class="interlude" aria-label="A thought"><p class="scrub" data-scrub="0"></p></section>
@@ -153,13 +145,6 @@
   </main>
 
   <footer class="foot">Made with ♥, for the best person I know.</footer>
-
-  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <button class="lb-close" id="lbClose" aria-label="Close">×</button>
-    <button class="lb-nav prev" id="lbPrev" aria-label="Previous">‹</button>
-    <figure><div class="lb-img" id="lbImg"></div><figcaption id="lbCap"></figcaption></figure>
-    <button class="lb-nav next" id="lbNext" aria-label="Next">›</button>
-  </div>
 
   <div class="letter-modal" id="letterModal" hidden role="dialog" aria-modal="true">
     <div class="letter-paper">
