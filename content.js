@@ -16,7 +16,7 @@ window.CONTENT = {
   // If a file is missing, a pretty placeholder shows instead.
   photos: [
     { src: "photos/02.jpg", caption: "That smile, always" },
-    { src: "photos/03.jpg", caption: "Our favourite trip" },
+    { src: "photos/03.jpg", caption: "Fun times" },
     { src: "photos/05.jpg", caption: "Festival glow" },
     { src: "photos/06.jpg", caption: "Just us" },
     { src: "photos/07.jpg", caption: "Caught laughing" },
