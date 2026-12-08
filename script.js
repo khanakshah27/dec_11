@@ -91,18 +91,18 @@
     }
     return found;
   }
-  const orb = $("collage-grid");
+  const bub = $("collage-grid");
   let armed = false;
-  const reveal = () => { if (armed) { armed = false; orb.classList.add("go"); } };
+  const reveal = () => { if (armed) { armed = false; bub.classList.add("go"); } };
   if (!reduceMotion && "IntersectionObserver" in window) {
-    orb.classList.add("armed"); armed = true;
-    const oio = new IntersectionObserver(es => { if (es[0].isIntersecting) { oio.disconnect(); reveal(); } }, { threshold: .2 });
-    oio.observe(orb);
-    const check = () => { const r = orb.getBoundingClientRect(); if (r.top < innerHeight * .85 && r.bottom > 0) { removeEventListener("scroll", check); reveal(); } };
+    bub.classList.add("armed"); armed = true;
+    const bio = new IntersectionObserver(es => { if (es[0].isIntersecting) { bio.disconnect(); reveal(); } }, { threshold: .2 });
+    bio.observe(bub);
+    const check = () => { const r = bub.getBoundingClientRect(); if (r.top < innerHeight * .85 && r.bottom > 0) { removeEventListener("scroll", check); reveal(); } };
     addEventListener("scroll", check, { passive: true }); setTimeout(check, 1500);
   }
 
-  // click the middle photo to see it whole
+  // click a bubble to see the whole photo
   function zoomPhoto(src) {
     const z = document.createElement("div"); z.className = "zoom";
     z.innerHTML = `<figure><img alt="A favourite moment" src="${src}"></figure>`;
@@ -112,58 +112,45 @@
     document.body.appendChild(z);
   }
 
-  // photos in circles: one big in the middle, the rest orbiting it. Tap an orbiting one to bring it to the centre.
+  // Layouts as [centre x %, centre y %, diameter % of the width] for wide screens and for phones.
+  const WIDE = [[50, 50, 27], [24, 36, 20], [77, 33, 21], [10, 74, 15], [37, 80, 16], [64, 79, 17], [91, 68, 13], [5, 24, 11], [92, 18, 11]];
+  const TALL = [[50, 24, 46], [22, 58, 34], [78, 55, 36], [34, 86, 30], [74, 88, 26], [10, 14, 17], [91, 91, 14]];
+  function place(n) {
+    const tall = matchMedia("(max-width: 700px)").matches, set = tall ? TALL : WIDE, out = [];
+    for (let k = 0; k < n; k++) {
+      if (set[k]) { out.push(set[k]); continue; }
+      const a = k * 2.399, r = Math.sqrt((k + 1) / n); // spill-over photos spiral outwards
+      out.push([50 + Math.cos(a) * r * 44, 50 + Math.sin(a) * r * (tall ? 44 : 40), tall ? 16 : 11]);
+    }
+    return out;
+  }
+
   listPhotos().then(list => {
     if (!list.length) return;
-    const ring = document.createElement("div"); ring.className = "o-ring"; orb.appendChild(ring);
-    const glow = document.createElement("div"); glow.className = "o-glow"; orb.appendChild(glow);
-    const items = list.map((src, i) => {
-      const el = document.createElement("button");
-      el.className = "o-item"; el.setAttribute("aria-label", "Photo " + (i + 1));
+    ["d1", "d2", "d3"].forEach(c => { const d = document.createElement("div"); d.className = "b-deco " + c; bub.appendChild(d); });
+    const els = list.map((src, i) => {
+      const b = document.createElement("button");
+      b.className = "bub"; b.setAttribute("aria-label", "Open photo " + (i + 1));
+      b.style.setProperty("--i", i);
+      b.style.setProperty("--dur", (6 + (i % 4) * 1.1).toFixed(1) + "s");
+      b.style.setProperty("--ph", (-i * 1.3).toFixed(1) + "s");
+      const inn = document.createElement("span"); inn.className = "bub-in";
       const img = new Image(); img.src = src; img.alt = "A favourite moment"; img.draggable = false;
       let tries = 0; img.onerror = () => { if (tries++ < 3) setTimeout(() => { img.src = src + "?r=" + tries; }, 1200 * tries); };
-      el.appendChild(img); orb.appendChild(el);
-      return { el, src, x: 0, y: 0, s: 0, tx: 0, ty: 0, ts: 0 };
+      inn.appendChild(img); b.appendChild(inn); bub.appendChild(b);
+      b.addEventListener("click", () => zoomPhoto(img.currentSrc || src));
+      return b;
     });
-    let centre = 0, base = -Math.PI / 2, hover = false, last = performance.now(), W = orb.clientWidth;
-    new ResizeObserver(() => { W = orb.clientWidth; }).observe(orb);
-    function targets() {
-      const o = items.filter((_, i) => i !== centre), R = W * .385, bigS = W * .44;
-      const smallS = Math.min(W * .2, (2 * Math.PI * R / Math.max(o.length, 1)) * .82);
-      items[centre].tx = 0; items[centre].ty = 0; items[centre].ts = bigS;
-      o.forEach((it, k) => {
-        const a = base + k * 2 * Math.PI / o.length;
-        it.tx = Math.cos(a) * R; it.ty = Math.sin(a) * R; it.ts = smallS;
-      });
-    }
-    items.forEach((it, i) => {
-      it.el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
-      it.el.addEventListener("pointerleave", () => hover = false);
-      it.el.addEventListener("click", () => {
-        if (i === centre) return zoomPhoto(it.src);
-        centre = i;
-        items.forEach((x, k) => x.el.classList.toggle("is-centre", k === centre));
-      });
+    const layout = () => place(els.length).forEach(([x, y, d], k) => {
+      const e = els[k]; e.style.left = x + "%"; e.style.top = y + "%"; e.style.width = d + "%"; e.style.height = "auto"; e.style.aspectRatio = "1";
     });
-    items[0].el.classList.add("is-centre");
-    function tick(now) {
-      const dt = Math.min(64, now - last); last = now;
-      if (!reduceMotion && !hover) base += dt * .00007;
-      targets();
-      const k = 1 - Math.exp(-dt / 170), go = !armed || reduceMotion;
-      items.forEach(it => {
-        const ts = go ? it.ts : 0, tx = go ? it.tx : 0, ty = go ? it.ty : 0;
-        it.x += (tx - it.x) * k; it.y += (ty - it.y) * k; it.s += (ts - it.s) * k;
-        it.el.style.width = it.el.style.height = it.s.toFixed(1) + "px";
-        it.el.style.transform = `translate(calc(-50% + ${it.x.toFixed(1)}px), calc(-50% + ${it.y.toFixed(1)}px))`;
-      });
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+    layout();
+    let wasTall = matchMedia("(max-width: 700px)").matches;
+    addEventListener("resize", () => { const t = matchMedia("(max-width: 700px)").matches; if (t !== wasTall) { wasTall = t; layout(); } });
   });
 
   // ---------- the painting ----------
-  const PW = 1000, PH = 1250;
+  const PW = 800, PH = 1000;
   const pc = $("paint"), pctx = pc.getContext("2d");
   pc.width = PW; pc.height = PH;
   $("canvasTitle").textContent = C.canvas.title;
@@ -226,16 +213,9 @@
     let c = document.createElement("canvas"); c.width = PW; c.height = PH;
     let ok = false;
     if (img) {
+      const r = Math.max(PW / img.width, PH / img.height), w = img.width * r, h = img.height * r;
       const g = c.getContext("2d");
-      g.imageSmoothingQuality = "high";
-      const F = C.canvas.focus;
-      if (F) { // zoom in on the face: crop a 4:5 window out of the photo
-        const sw = img.width * F.w, sh = sw * PH / PW;
-        g.drawImage(img, img.width * F.x, img.height * F.y, sw, sh, 0, 0, PW, PH);
-      } else {
-        const r = Math.max(PW / img.width, PH / img.height), w = img.width * r, h = img.height * r;
-        g.drawImage(img, (PW - w) / 2, (PH - h) * .3, w, h);
-      }
+      g.drawImage(img, (PW - w) / 2, (PH - h) * .3, w, h); // favour the top, where faces are
       try { g.getImageData(0, 0, 1, 1); ok = true; } catch (e) { /* file:// blocks reading pixels */ }
     }
     if (!ok) {
@@ -265,7 +245,7 @@
   }
 
   // Big, loose strokes first, then ever finer ones only where the picture still differs.
-  const LAYERS = [{ s: 64, dur: 1.4 }, { s: 38, dur: 1.9 }, { s: 22, dur: 2.3 }, { s: 12, dur: 2.3 }, { s: 6, dur: 1.9 }, { s: 3, dur: 1.7 }];
+  const LAYERS = [{ s: 64, dur: 1.4 }, { s: 38, dur: 1.9 }, { s: 22, dur: 2.3 }, { s: 12, dur: 2.3 }, { s: 6, dur: 1.9 }];
   function planStrokes(src) {
     let prev = null;
     return LAYERS.map(L => {
@@ -283,7 +263,6 @@
         const ang = Math.hypot(gx, gy) > 6 ? Math.atan2(gy, gx) + Math.PI / 2 : -.7 + rand(-.4, .4);
         list.push({ x: px, y: py, c, ang, s: L.s * rand(.85, 1.25) });
       }
-      if (list.length > 90000) list.length = 90000;
       for (let i = list.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [list[i], list[j]] = [list[j], list[i]]; }
       prev = smp;
       return { dur: L.dur, list };
@@ -344,13 +323,6 @@
         if (me !== token) return;
       }
     }
-    // A last glaze of the real photo, so every detail comes through sharp.
-    for (let k = 0; k < 8 && me === token; k++) {
-      pctx.globalAlpha = .13; pctx.drawImage(src, 0, 0, PW, PH);
-      if (!reduceMotion) await new Promise(r => setTimeout(r, 90));
-    }
-    pctx.globalAlpha = 1;
-    if (me !== token) return;
     board.classList.remove("painting"); board.classList.add("done");
     dabs.forEach(d => d.classList.remove("hot"));
     paintBtn.disabled = false; paintLabel.textContent = "Paint it again";

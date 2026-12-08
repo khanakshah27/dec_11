@@ -53,8 +53,6 @@ window.CONTENT = {
     sub: "Every artist deserves a portrait. Press the brush and watch it come alive.",
     // Put her picture in the /images folder. The first one that exists is used.
     images: ["images/mumma.jpg", "images/mumma.jpeg", "images/mumma.png", "images/monika.jpg", "images/monika.jpeg", "images/monika.png"],
-    // Which part of the photo to paint (fractions of the photo): left, top, width. Height follows the 4:5 canvas.
-    focus: { x: 0.2, y: 0.04, w: 0.62 },
     signature: "for Mumma, with love",
   },
 
