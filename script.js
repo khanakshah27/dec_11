@@ -98,6 +98,7 @@
     fig.style.setProperty("--tilt", [-1.6, 1.2, -.8, 1.7, -1.2, .9][i % 6] + "deg");
     const img = new Image();
     img.src = src; img.alt = "A favourite moment";
+    img.onload = () => fig.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(3));
     let tries = 0;
     img.onerror = () => { if (tries++ < 3) setTimeout(() => { img.src = src + "?r=" + tries; }, 1200 * tries); };
     fig.appendChild(img);
