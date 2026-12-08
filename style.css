@@ -133,12 +133,27 @@ h2.in .w > span { transform: none; }
 .albumbook::before { content: ""; position: absolute; inset: 9px; border: 2px dashed rgba(233,201,139,.55); border-radius: 12px; pointer-events: none; }
 .collage { --h: 270px; position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px 26px; padding: 40px 34px 30px; border-radius: 8px; background-color: #f3e8d3;
   background-image: radial-gradient(rgba(150,110,70,.10) 1px, transparent 1.4px), linear-gradient(90deg, rgba(0,0,0,.07), transparent 7%, transparent 93%, rgba(0,0,0,.07)); background-size: 14px 14px, 100% 100%; box-shadow: inset 0 0 40px rgba(120,85,50,.22); }
-.cl { position: relative; flex: var(--ar, .75) 1 calc(var(--ar, .75) * var(--h)); max-width: calc(var(--ar, .75) * var(--h) * 1.35); margin: 0; padding: 9px; background: #fffdf8; border-radius: 3px; box-shadow: 0 10px 18px -8px rgba(60,35,20,.6); transform: rotate(var(--tilt, 0deg)); transition: transform .4s cubic-bezier(.3,1.6,.5,1), box-shadow .4s; animation: clIn .8s cubic-bezier(.3,1.4,.5,1) var(--d, 0ms) backwards; }
-@keyframes clIn { from { opacity: 0; transform: translateY(40px) scale(.85) rotate(calc(var(--tilt, 0deg) * 4)); } }
+.cl { position: relative; flex: var(--ar, .75) 1 calc(var(--ar, .75) * var(--h)); max-width: calc(var(--ar, .75) * var(--h) * 1.35); margin: 0; padding: 9px; background: #fffdf8; border-radius: 3px; box-shadow: 0 10px 18px -8px rgba(60,35,20,.6); cursor: zoom-in; will-change: transform;
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(var(--tilt, 0deg)); transition: transform .25s ease-out, scale .35s cubic-bezier(.3,1.6,.5,1), box-shadow .35s;
+  animation: bob 5.5s ease-in-out calc(var(--d, 0ms) * -3) infinite, land .95s cubic-bezier(.3,1.2,.5,1) var(--d, 0ms) backwards; }
+/* before the album scrolls into view, the photos wait off the page */
+.albumbook.armed:not(.go) .cl { animation: none; opacity: 0; }
+@keyframes bob { 50% { translate: 0 -6px; } }
+@keyframes land {
+  0%   { opacity: 0; translate: var(--fx, 0px) -520px; scale: 1.7; rotate: var(--spin, 20deg); filter: blur(6px); }
+  55%  { opacity: 1; translate: 0 10px; scale: .93; rotate: 0deg; filter: blur(0); box-shadow: 0 40px 40px -10px rgba(60,35,20,.35); }
+  75%  { translate: 0 -5px; scale: 1.04; }
+  100% { translate: 0 0; scale: 1; }
+}
+@keyframes snap { 0% { scale: 0; } 70% { scale: 1.35; } 100% { scale: 1; } }
+.cl::before, .cl::after { transform-origin: 0 0; animation: snap .45s cubic-bezier(.3,1.6,.5,1) calc(var(--d, 0ms) + .8s) backwards; }
+.cl::after { transform-origin: 100% 100%; }
+.cl .glare { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; border-radius: 3px; transition: opacity .3s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.55), transparent 45%); mix-blend-mode: soft-light; }
+.cl:hover .glare { opacity: 1; }
 .cl::before, .cl::after { content: ""; position: absolute; width: 30px; height: 30px; z-index: 2; pointer-events: none; }
 .cl::before { top: -3px; left: -3px; background: linear-gradient(135deg, #2b2524 50%, transparent 50%); }
 .cl::after { bottom: -3px; right: -3px; background: linear-gradient(-45deg, #2b2524 50%, transparent 50%); }
-.cl:hover { transform: scale(1.04) rotate(calc(var(--tilt, 0deg) * -1)); box-shadow: 0 22px 30px -12px rgba(60,35,20,.7); z-index: 3; }
+.cl:hover { scale: 1.07; z-index: 3; box-shadow: 0 26px 34px -12px rgba(60,35,20,.75); }
 .cl img { display: block; width: 100%; height: auto; border-radius: 1px; }
 
 /* painting studio */
@@ -305,3 +320,12 @@ body.intro-on .hero .hb, body.intro-on .hero .who { opacity: 0; }
   .scrub .sw { opacity: 1 !important; }
   .swash path { stroke-dashoffset: 0; }
 }
+
+/* click a photo: it flies up, big, with a bounce */
+.zoom { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgba(8,6,6,.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: zoom-out; animation: zfade .3s ease; }
+.zoom figure { margin: 0; padding: 12px 12px 12px; background: #fffdf8; border-radius: 4px; box-shadow: 0 50px 90px -20px rgba(0,0,0,.9), 0 0 80px -10px rgba(242,160,176,.35); animation: zpop .65s cubic-bezier(.3,1.5,.5,1); }
+.zoom img { display: block; max-width: min(86vw, 780px); max-height: 82vh; width: auto; height: auto; }
+@keyframes zfade { from { opacity: 0; } }
+@keyframes zpop { from { transform: translateY(80px) scale(.5) rotate(-9deg); opacity: 0; } }
+.sparkle { position: fixed; z-index: 58; pointer-events: none; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--gold); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: sparkle .9s ease-out forwards; }
+@keyframes sparkle { to { transform: translateY(26px) rotate(160deg) scale(0); opacity: 0; } }

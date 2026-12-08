@@ -91,10 +91,44 @@
     }
     return found;
   }
+  const book = document.querySelector(".albumbook");
+  let armed = false;
+  const reveal = () => { if (armed) { armed = false; book.classList.add("go"); setTimeout(() => burst(book.getBoundingClientRect().left + book.offsetWidth / 2, book.getBoundingClientRect().top + 120, 90), 900); } };
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    book.classList.add("armed"); armed = true;
+    const bio = new IntersectionObserver(es => { if (es[0].isIntersecting) { bio.disconnect(); reveal(); } }, { threshold: .12 });
+    bio.observe(book);
+    const check = () => { const r = book.getBoundingClientRect(); if (r.top < innerHeight * .85 && r.bottom > 0) { removeEventListener("scroll", check); reveal(); } };
+    addEventListener("scroll", check, { passive: true }); setTimeout(check, 1500);
+  }
+
+  // click a photo to see it big
+  function zoomPhoto(src) {
+    const z = document.createElement("div"); z.className = "zoom";
+    z.innerHTML = `<figure><img alt="A favourite moment" src="${src}"></figure>`;
+    const close = () => { z.remove(); removeEventListener("keydown", onKey); };
+    const onKey = e => { if (e.key === "Escape") close(); };
+    z.addEventListener("click", close); addEventListener("keydown", onKey);
+    document.body.appendChild(z);
+    burst(innerWidth / 2, innerHeight / 2, 70);
+  }
+
+  // a little trail of sparkles while the mouse moves over the album
+  let lastSp = 0;
+  if (finePointer && !reduceMotion) book.addEventListener("pointermove", e => {
+    const now = performance.now(); if (now - lastSp < 70) return; lastSp = now;
+    const sp = document.createElement("i"); sp.className = "sparkle";
+    sp.style.left = e.clientX + "px"; sp.style.top = e.clientY + "px";
+    sp.style.background = ["#e9c98b", "#f2a0b0", "#fff3df"][(Math.random() * 3) | 0];
+    document.body.appendChild(sp); setTimeout(() => sp.remove(), 900);
+  });
+
   listPhotos().then(list => list.forEach((src, i) => {
     const fig = document.createElement("figure");
     fig.className = "cl";
-    fig.style.setProperty("--d", (i * 110) + "ms");
+    fig.style.setProperty("--d", (i * 140) + "ms");
+    fig.style.setProperty("--fx", [-160, 120, -80, 160, -120, 90][i % 6] + "px");
+    fig.style.setProperty("--spin", [-24, 18, -14, 26, -20, 15][i % 6] + "deg");
     fig.style.setProperty("--tilt", [-1.6, 1.2, -.8, 1.7, -1.2, .9][i % 6] + "deg");
     const img = new Image();
     img.src = src; img.alt = "A favourite moment";
@@ -102,6 +136,17 @@
     let tries = 0;
     img.onerror = () => { if (tries++ < 3) setTimeout(() => { img.src = src + "?r=" + tries; }, 1200 * tries); };
     fig.appendChild(img);
+    const glare = document.createElement("span"); glare.className = "glare"; fig.appendChild(glare);
+    if (finePointer && !reduceMotion) { // 3D tilt that follows the cursor
+      fig.addEventListener("pointermove", e => {
+        const r = fig.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        fig.style.setProperty("--ry", ((x - .5) * 18).toFixed(1) + "deg");
+        fig.style.setProperty("--rx", ((.5 - y) * 18).toFixed(1) + "deg");
+        fig.style.setProperty("--gx", (x * 100).toFixed(0) + "%"); fig.style.setProperty("--gy", (y * 100).toFixed(0) + "%");
+      });
+      fig.addEventListener("pointerleave", () => { fig.style.setProperty("--rx", "0deg"); fig.style.setProperty("--ry", "0deg"); });
+    }
+    fig.addEventListener("click", () => zoomPhoto(img.currentSrc || src));
     $("collage-grid").appendChild(fig);
   }));
 
