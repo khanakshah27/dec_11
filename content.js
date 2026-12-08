@@ -31,16 +31,9 @@ window.CONTENT = {
   },
 
   letters: {
-    title: "Open When…",
-    sub: "Tap an envelope.",
-    items: [
-      { tag: "you need a smile", text: "Remember: you raised people who think you hung the moon. We were right." },
-      { tag: "you feel tired", text: "Put your feet up. The world can wait ten minutes. We've got dinner tonight." },
-      { tag: "you need a spark", text: "Pick up a brush. Your hands have made the world around us more beautiful for years. The canvas is waiting." },
-      { tag: "you deserve a treat", text: "Go shopping. Buy the thing. No guilt, no explanations. Consider this a permission slip from your favourite kid." },
-      { tag: "you miss me", text: "I'm only a call away, and I'm always carrying your voice in my head. Usually reminding me to wear a jacket." },
-      { tag: "you doubt yourself", text: "Everything good in me started with you. Doubt that, I dare you." },
-    ],
+    title: "A Letter For You",
+    sub: "Tap the envelope.",
+    text: "Happiest birthday Mumma, you're the sweetest, kindest, most loving person ever. I always come to you with all my rants and you are always there to listen. Thank you for everything, I love you.",
   },
 
   cake: {

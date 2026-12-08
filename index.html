@@ -52,7 +52,9 @@
       <p class="kicker">Chapter one</p>
       <h2 id="collageTitle"></h2>
       <p class="sub" id="collageSub"></p>
-      <div class="collage" id="collage-grid"></div>
+      <div class="albumbook">
+        <div class="collage" id="collage-grid"></div>
+      </div>
     </section>
 
     <section class="interlude" aria-label="A thought"><p class="scrub" data-scrub="0"></p></section>
@@ -124,7 +126,15 @@
       <p class="kicker">Chapter five</p>
       <h2 id="lettersTitle"></h2>
       <p class="sub" id="lettersSub"></p>
-      <div class="envelopes" id="envelopes"></div>
+      <div class="post" id="post">
+        <button class="mail" id="mail" aria-label="Open the envelope" aria-expanded="false">
+          <span class="m-back"></span>
+          <span class="m-letter" id="mLetter" aria-live="polite"><span class="ml-text" id="mText"></span><span class="ml-sign" id="mSign"></span></span>
+          <span class="m-front"></span>
+          <span class="m-flap"></span>
+          <span class="m-seal">♥</span>
+        </button>
+      </div>
     </section>
 
     <section class="interlude" aria-label="A thought"><p class="scrub" data-scrub="1"></p></section>
@@ -145,14 +155,6 @@
 
   <footer class="foot">Made with ♥, for the best person I know.</footer>
 
-  <div class="letter-modal" id="letterModal" hidden role="dialog" aria-modal="true">
-    <div class="letter-paper">
-      <button class="lb-close dark" id="letterClose" aria-label="Close">×</button>
-      <p class="letter-tag" id="letterTag"></p>
-      <p class="letter-text" id="letterText"></p>
-      <p class="letter-sign" id="letterSign"></p>
-    </div>
-  </div>
 
   <script src="content.js"></script>
   <script src="script.js"></script>

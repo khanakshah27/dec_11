@@ -402,25 +402,21 @@
     bottle.classList.remove("lent");
   }
 
-  // ---------- letters ----------
+  // ---------- the letter ----------
   $("lettersTitle").textContent = C.letters.title;
   $("lettersSub").textContent = C.letters.sub;
-  const envs = $("envelopes");
-  C.letters.items.forEach((it, i) => {
-    const b = document.createElement("button");
-    b.className = "env reveal"; b.dataset.anim = i % 2 ? "flyr" : "flyl";
-    b.innerHTML = `<span>${esc(it.tag)}</span>`;
-    b.onclick = () => {
-      $("letterTag").textContent = "Open when " + it.tag + "…";
-      $("letterText").textContent = it.text;
-      $("letterSign").textContent = "— " + C.from;
-      $("letterModal").hidden = false;
-    };
-    envs.appendChild(b);
+  $("mText").textContent = C.letters.text;
+  $("mSign").textContent = "— " + C.from;
+  const mail = $("mail"), post = $("post");
+  let mailOpened = false;
+  mail.addEventListener("click", () => {
+    if (mailOpened) return; mailOpened = true;
+    mail.setAttribute("aria-expanded", "true");
+    mail.classList.add("open");                          // the flap lifts
+    setTimeout(() => mail.classList.add("out"), 650);    // the letter slides up out of the envelope
+    setTimeout(() => { mail.classList.add("read"); post.classList.add("read"); }, 1450); // and whips out to the front
+    setTimeout(() => burst(innerWidth / 2, innerHeight / 2, 140), 1700);
   });
-  const lm = $("letterModal");
-  $("letterClose").onclick = () => lm.hidden = true;
-  lm.addEventListener("click", e => { if (e.target === lm) lm.hidden = true; });
 
   // ---------- cake ----------
   $("cakeTitle").textContent = C.cake.title;
@@ -593,7 +589,6 @@
 
   // ---------- keyboard ----------
   addEventListener("keydown", e => {
-    if (e.key === "Escape") lm.hidden = true;
   });
 
   // ---------- scroll reveal ----------
