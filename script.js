@@ -150,7 +150,7 @@
   });
 
   // ---------- the painting ----------
-  const PW = 800, PH = 1000;
+  const PW = 900, PH = 1125;
   const pc = $("paint"), pctx = pc.getContext("2d");
   pc.width = PW; pc.height = PH;
   $("canvasTitle").textContent = C.canvas.title;
@@ -213,9 +213,16 @@
     let c = document.createElement("canvas"); c.width = PW; c.height = PH;
     let ok = false;
     if (img) {
-      const r = Math.max(PW / img.width, PH / img.height), w = img.width * r, h = img.height * r;
       const g = c.getContext("2d");
-      g.drawImage(img, (PW - w) / 2, (PH - h) * .3, w, h); // favour the top, where faces are
+      g.imageSmoothingQuality = "high";
+      const F = C.canvas.focus;
+      if (F) { // zoom in on her face: crop a 4:5 window out of the photo
+        const sw = img.width * F.w, sh = sw * PH / PW;
+        g.drawImage(img, img.width * F.x, img.height * F.y, sw, sh, 0, 0, PW, PH);
+      } else {
+        const r = Math.max(PW / img.width, PH / img.height), w = img.width * r, h = img.height * r;
+        g.drawImage(img, (PW - w) / 2, (PH - h) * .3, w, h);
+      }
       try { g.getImageData(0, 0, 1, 1); ok = true; } catch (e) { /* file:// blocks reading pixels */ }
     }
     if (!ok) {
@@ -245,7 +252,7 @@
   }
 
   // Big, loose strokes first, then ever finer ones only where the picture still differs.
-  const LAYERS = [{ s: 64, dur: 1.4 }, { s: 38, dur: 1.9 }, { s: 22, dur: 2.3 }, { s: 12, dur: 2.3 }, { s: 6, dur: 1.9 }];
+  const LAYERS = [{ s: 64, dur: 1.4 }, { s: 38, dur: 1.9 }, { s: 22, dur: 2.3 }, { s: 12, dur: 2.3 }, { s: 6, dur: 1.9 }, { s: 3, dur: 1.6 }];
   function planStrokes(src) {
     let prev = null;
     return LAYERS.map(L => {
@@ -263,6 +270,7 @@
         const ang = Math.hypot(gx, gy) > 6 ? Math.atan2(gy, gx) + Math.PI / 2 : -.7 + rand(-.4, .4);
         list.push({ x: px, y: py, c, ang, s: L.s * rand(.85, 1.25) });
       }
+      if (list.length > 70000) list.length = 70000;
       for (let i = list.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [list[i], list[j]] = [list[j], list[i]]; }
       prev = smp;
       return { dur: L.dur, list };
@@ -323,6 +331,13 @@
         if (me !== token) return;
       }
     }
+    // a last light glaze of the real photo so every detail comes through sharp
+    for (let k = 0; k < 8 && me === token; k++) {
+      pctx.globalAlpha = .13; pctx.drawImage(src, 0, 0, PW, PH);
+      if (!reduceMotion) await new Promise(r => setTimeout(r, 90));
+    }
+    pctx.globalAlpha = 1;
+    if (me !== token) return;
     board.classList.remove("painting"); board.classList.add("done");
     dabs.forEach(d => d.classList.remove("hot"));
     paintBtn.disabled = false; paintLabel.textContent = "Paint it again";
