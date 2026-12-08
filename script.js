@@ -93,7 +93,7 @@
   }
   const book = document.querySelector(".albumbook");
   let armed = false;
-  const reveal = () => { if (armed) { armed = false; book.classList.add("go"); setTimeout(() => burst(book.getBoundingClientRect().left + book.offsetWidth / 2, book.getBoundingClientRect().top + 120, 90), 900); } };
+  const reveal = () => { if (armed) { armed = false; book.classList.add("go"); } };
   if (!reduceMotion && "IntersectionObserver" in window) {
     book.classList.add("armed"); armed = true;
     const bio = new IntersectionObserver(es => { if (es[0].isIntersecting) { bio.disconnect(); reveal(); } }, { threshold: .12 });
@@ -126,7 +126,7 @@
   listPhotos().then(list => list.forEach((src, i) => {
     const fig = document.createElement("figure");
     fig.className = "cl";
-    fig.style.setProperty("--d", (i * 140) + "ms");
+    fig.style.setProperty("--d", (i * 520) + "ms");
     fig.style.setProperty("--fx", [-160, 120, -80, 160, -120, 90][i % 6] + "px");
     fig.style.setProperty("--spin", [-24, 18, -14, 26, -20, 15][i % 6] + "deg");
     fig.style.setProperty("--tilt", [-1.6, 1.2, -.8, 1.7, -1.2, .9][i % 6] + "deg");

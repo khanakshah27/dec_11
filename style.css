@@ -135,18 +135,22 @@ h2.in .w > span { transform: none; }
   background-image: radial-gradient(rgba(150,110,70,.10) 1px, transparent 1.4px), linear-gradient(90deg, rgba(0,0,0,.07), transparent 7%, transparent 93%, rgba(0,0,0,.07)); background-size: 14px 14px, 100% 100%; box-shadow: inset 0 0 40px rgba(120,85,50,.22); }
 .cl { position: relative; flex: var(--ar, .75) 1 calc(var(--ar, .75) * var(--h)); max-width: calc(var(--ar, .75) * var(--h) * 1.35); margin: 0; padding: 9px; background: #fffdf8; border-radius: 3px; box-shadow: 0 10px 18px -8px rgba(60,35,20,.6); cursor: zoom-in; will-change: transform;
   transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(var(--tilt, 0deg)); transition: transform .25s ease-out, scale .35s cubic-bezier(.3,1.6,.5,1), box-shadow .35s;
-  animation: bob 5.5s ease-in-out calc(var(--d, 0ms) * -3) infinite, land .95s cubic-bezier(.3,1.2,.5,1) var(--d, 0ms) backwards; }
+  animation: bob 5.5s ease-in-out calc(var(--d, 0ms) * -3) infinite, land 1.2s ease-out var(--d, 0ms) backwards; }
 /* before the album scrolls into view, the photos wait off the page */
 .albumbook.armed:not(.go) .cl { animation: none; opacity: 0; }
 @keyframes bob { 50% { translate: 0 -6px; } }
 @keyframes land {
-  0%   { opacity: 0; translate: var(--fx, 0px) -520px; scale: 1.7; rotate: var(--spin, 20deg); filter: blur(6px); }
-  55%  { opacity: 1; translate: 0 10px; scale: .93; rotate: 0deg; filter: blur(0); box-shadow: 0 40px 40px -10px rgba(60,35,20,.35); }
-  75%  { translate: 0 -5px; scale: 1.04; }
-  100% { translate: 0 0; scale: 1; }
+  0%   { opacity: 0; scale: .94; translate: 0 14px; }
+  100% { opacity: 1; scale: 1; translate: 0 0; }
+}
+/* each photo "develops" like an instant print: pale and hazy first, then colour slowly blooms in */
+@keyframes develop {
+  0%   { filter: brightness(2.4) contrast(.35) sepia(1) blur(7px); opacity: .25; }
+  45%  { filter: brightness(1.5) contrast(.7) sepia(.8) blur(3px); opacity: .8; }
+  100% { filter: none; opacity: 1; }
 }
 @keyframes snap { 0% { scale: 0; } 70% { scale: 1.35; } 100% { scale: 1; } }
-.cl::before, .cl::after { transform-origin: 0 0; animation: snap .45s cubic-bezier(.3,1.6,.5,1) calc(var(--d, 0ms) + .8s) backwards; }
+.cl::before, .cl::after { transform-origin: 0 0; animation: snap .5s cubic-bezier(.3,1.6,.5,1) calc(var(--d, 0ms) + 1.6s) backwards; }
 .cl::after { transform-origin: 100% 100%; }
 .cl .glare { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; border-radius: 3px; transition: opacity .3s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.55), transparent 45%); mix-blend-mode: soft-light; }
 .cl:hover .glare { opacity: 1; }
@@ -154,6 +158,7 @@ h2.in .w > span { transform: none; }
 .cl::before { top: -3px; left: -3px; background: linear-gradient(135deg, #2b2524 50%, transparent 50%); }
 .cl::after { bottom: -3px; right: -3px; background: linear-gradient(-45deg, #2b2524 50%, transparent 50%); }
 .cl:hover { scale: 1.07; z-index: 3; box-shadow: 0 26px 34px -12px rgba(60,35,20,.75); }
+.albumbook.go .cl img { animation: develop 3.2s ease-in-out var(--d, 0ms) backwards; }
 .cl img { display: block; width: 100%; height: auto; border-radius: 1px; }
 
 /* painting studio */
