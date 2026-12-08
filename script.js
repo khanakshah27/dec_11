@@ -39,7 +39,7 @@
     raf = pieces.length ? requestAnimationFrame(frame) : null;
   }
   $("partyBtn").addEventListener("click", e => {
-    const r = e.target.getBoundingClientRect();
+    const r = e.currentTarget.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top, 200);
     setTimeout(() => burst(innerWidth * .2, innerHeight * .4, 90), 250);
     setTimeout(() => burst(innerWidth * .8, innerHeight * .4, 90), 450);
@@ -93,15 +93,15 @@
   }
   listPhotos().then(list => list.forEach((src, i) => {
     const fig = document.createElement("figure");
-    fig.className = "cl reveal"; fig.dataset.anim = "pop";
-    fig.style.setProperty("--rot", (i % 2 ? 5 : -5) + "deg");
+    fig.className = "cl";
+    fig.style.setProperty("--d", (i * 110) + "ms");
     fig.style.setProperty("--tilt", [-1.6, 1.2, -.8, 1.7, -1.2, .9][i % 6] + "deg");
     const img = new Image();
     img.src = src; img.alt = "A favourite moment";
-    img.onerror = () => fig.remove();
+    let tries = 0;
+    img.onerror = () => { if (tries++ < 3) setTimeout(() => { img.src = src + "?r=" + tries; }, 1200 * tries); };
     fig.appendChild(img);
     $("collage-grid").appendChild(fig);
-    requestAnimationFrame(() => io.observe(fig));
   }));
 
   // ---------- the painting ----------
@@ -253,14 +253,14 @@
   }
 
   let token = 0, painted = false;
-  const paintBtn = $("paintBtn");
+  const paintBtn = $("paintBtn"), paintLabel = paintBtn.querySelector("span");
   function clearCanvas() { pctx.globalAlpha = 1; pctx.fillStyle = "#fffdf8"; pctx.fillRect(0, 0, PW, PH); }
 
   async function paint() {
     const me = ++token;
     painted = true;
     board.classList.remove("done"); board.classList.add("started", "painting");
-    paintBtn.textContent = "Painting…"; paintBtn.disabled = true;
+    paintLabel.textContent = "Painting…"; paintBtn.disabled = true;
     clearCanvas();
     const src = await getSource();
     if (me !== token) return;
@@ -295,7 +295,7 @@
     if (me !== token) return;
     board.classList.remove("painting"); board.classList.add("done");
     dabs.forEach(d => d.classList.remove("hot"));
-    paintBtn.disabled = false; paintBtn.textContent = "Paint it again 🎨";
+    paintBtn.disabled = false; paintLabel.textContent = "Paint it again";
     const r = board.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 140);
   }
