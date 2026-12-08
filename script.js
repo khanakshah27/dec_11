@@ -91,18 +91,18 @@
     }
     return found;
   }
-  const gal = $("collage-grid");
+  const orb = $("collage-grid");
   let armed = false;
-  const reveal = () => { if (armed) { armed = false; gal.classList.add("go"); } };
+  const reveal = () => { if (armed) { armed = false; orb.classList.add("go"); } };
   if (!reduceMotion && "IntersectionObserver" in window) {
-    gal.classList.add("armed"); armed = true;
-    const gio = new IntersectionObserver(es => { if (es[0].isIntersecting) { gio.disconnect(); reveal(); } }, { threshold: .15 });
-    gio.observe(gal);
-    const check = () => { const r = gal.getBoundingClientRect(); if (r.top < innerHeight * .85 && r.bottom > 0) { removeEventListener("scroll", check); reveal(); } };
+    orb.classList.add("armed"); armed = true;
+    const oio = new IntersectionObserver(es => { if (es[0].isIntersecting) { oio.disconnect(); reveal(); } }, { threshold: .2 });
+    oio.observe(orb);
+    const check = () => { const r = orb.getBoundingClientRect(); if (r.top < innerHeight * .85 && r.bottom > 0) { removeEventListener("scroll", check); reveal(); } };
     addEventListener("scroll", check, { passive: true }); setTimeout(check, 1500);
   }
 
-  // click a photo to see it whole
+  // click the middle photo to see it whole
   function zoomPhoto(src) {
     const z = document.createElement("div"); z.className = "zoom";
     z.innerHTML = `<figure><img alt="A favourite moment" src="${src}"></figure>`;
@@ -112,34 +112,54 @@
     document.body.appendChild(z);
   }
 
+  // photos in circles: one big in the middle, the rest orbiting it. Tap an orbiting one to bring it to the centre.
   listPhotos().then(list => {
-    const panels = list.map((src, i) => {
-      const fig = document.createElement("figure");
-      fig.className = "pn"; fig.tabIndex = 0;
-      fig.style.setProperty("--i", i);
-      const img = new Image();
-      img.src = src; img.alt = "A favourite moment"; img.draggable = false;
-      let tries = 0;
-      img.onerror = () => { if (tries++ < 3) setTimeout(() => { img.src = src + "?r=" + tries; }, 1200 * tries); };
-      const num = document.createElement("span"); num.className = "pn-num";
-      num.textContent = String(i + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
-      fig.append(img, num);
-      gal.appendChild(fig);
-      return fig;
+    if (!list.length) return;
+    const ring = document.createElement("div"); ring.className = "o-ring"; orb.appendChild(ring);
+    const glow = document.createElement("div"); glow.className = "o-glow"; orb.appendChild(glow);
+    const items = list.map((src, i) => {
+      const el = document.createElement("button");
+      el.className = "o-item"; el.setAttribute("aria-label", "Photo " + (i + 1));
+      const img = new Image(); img.src = src; img.alt = "A favourite moment"; img.draggable = false;
+      let tries = 0; img.onerror = () => { if (tries++ < 3) setTimeout(() => { img.src = src + "?r=" + tries; }, 1200 * tries); };
+      el.appendChild(img); orb.appendChild(el);
+      return { el, src, x: 0, y: 0, s: 0, tx: 0, ty: 0, ts: 0 };
     });
-    if (!panels.length) return;
-    let cur = 0, paused = false;
-    const show = i => { cur = i; panels.forEach((p, k) => p.classList.toggle("on", k === i)); };
-    show(0);
-    panels.forEach((p, i) => {
-      p.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") show(i); });
-      p.addEventListener("focus", () => show(i));
-      p.addEventListener("click", () => { if (p.classList.contains("on") || !matchMedia("(min-width: 701px)").matches) zoomPhoto(p.querySelector("img").currentSrc || list[i]); else show(i); });
-      p.addEventListener("keydown", e => { if (e.key === "Enter") zoomPhoto(list[i]); });
+    let centre = 0, base = -Math.PI / 2, hover = false, last = performance.now(), W = orb.clientWidth;
+    new ResizeObserver(() => { W = orb.clientWidth; }).observe(orb);
+    function targets() {
+      const o = items.filter((_, i) => i !== centre), R = W * .385, bigS = W * .44;
+      const smallS = Math.min(W * .2, (2 * Math.PI * R / Math.max(o.length, 1)) * .82);
+      items[centre].tx = 0; items[centre].ty = 0; items[centre].ts = bigS;
+      o.forEach((it, k) => {
+        const a = base + k * 2 * Math.PI / o.length;
+        it.tx = Math.cos(a) * R; it.ty = Math.sin(a) * R; it.ts = smallS;
+      });
+    }
+    items.forEach((it, i) => {
+      it.el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
+      it.el.addEventListener("pointerleave", () => hover = false);
+      it.el.addEventListener("click", () => {
+        if (i === centre) return zoomPhoto(it.src);
+        centre = i;
+        items.forEach((x, k) => x.el.classList.toggle("is-centre", k === centre));
+      });
     });
-    gal.addEventListener("pointerenter", () => paused = true);
-    gal.addEventListener("pointerleave", () => paused = false);
-    if (!reduceMotion) setInterval(() => { if (!paused && matchMedia("(min-width: 701px)").matches) show((cur + 1) % panels.length); }, 3200);
+    items[0].el.classList.add("is-centre");
+    function tick(now) {
+      const dt = Math.min(64, now - last); last = now;
+      if (!reduceMotion && !hover) base += dt * .00007;
+      targets();
+      const k = 1 - Math.exp(-dt / 170), go = !armed || reduceMotion;
+      items.forEach(it => {
+        const ts = go ? it.ts : 0, tx = go ? it.tx : 0, ty = go ? it.ty : 0;
+        it.x += (tx - it.x) * k; it.y += (ty - it.y) * k; it.s += (ts - it.s) * k;
+        it.el.style.width = it.el.style.height = it.s.toFixed(1) + "px";
+        it.el.style.transform = `translate(calc(-50% + ${it.x.toFixed(1)}px), calc(-50% + ${it.y.toFixed(1)}px))`;
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   });
 
   // ---------- the painting ----------
