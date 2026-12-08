@@ -356,7 +356,7 @@
   $("wrappedTitle").textContent = C.wrapped.title;
   $("wrappedSub").textContent = C.wrapped.sub;
   $("stats").innerHTML = C.wrapped.stats.map(s =>
-    `<div class="stat reveal" data-anim="flip"><b data-n="${Number(s.n)}">0</b><span>${esc(s.label)}</span></div>`).join("");
+    `<div class="stat reveal" data-anim="flip">${s.text ? `<b>${esc(s.text)}</b>` : `<b data-n="${Number(s.n)}">0</b>`}<span>${esc(s.label)}</span></div>`).join("");
 
   function countUp(el) {
     const n = +el.dataset.n, dur = reduceMotion ? 0 : 1400, t0 = performance.now();

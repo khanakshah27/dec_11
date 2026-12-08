@@ -26,7 +26,7 @@ window.CONTENT = {
     stats: [
       { n: 365, label: "days you worried about us anyway" },
       { n: 1200, label: "times you asked “did you eat?”" },
-      { n: 48, label: "canvases brought to life" },
+      { text: "∞", label: "beautiful things painted" },
     ],
   },
 
