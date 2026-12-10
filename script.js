@@ -643,7 +643,7 @@
       items.forEach(([type, color, size, left, top, speed], i) => {
         const d = document.createElement("span"), px = size * (small ? .55 : 1);
         d.className = "doodle"; d.dataset.speed = speed;
-        d.style.cssText = `width:${px}px;height:${px}px;left:${left}%;top:${top}%;--spin:${40 + i * 13}s;animation-direction:${i % 2 ? "reverse" : "normal"};opacity:${small ? .35 : .55}`;
+        d.style.cssText = `width:${px}px;height:${px}px;left:${left}%;top:${top}%;--spin:${40 + i * 13}s;animation-direction:${i % 2 ? "reverse" : "normal"};opacity:${small ? .1 : .14}`;
         d.innerHTML = `<svg viewBox="0 0 100 100">${D[type](color)}</svg>`;
         deco.appendChild(d);
       });
@@ -780,11 +780,11 @@
     const fit = () => { pc.width = innerWidth; pc.height = innerHeight; };
     addEventListener("resize", fit); fit();
     const COLS = ["242,160,176", "233,201,139", "255,236,220", "255,194,207"];
-    const N = innerWidth < 600 ? 14 : 28;
+    const N = innerWidth < 600 ? 5 : 9;
     const ps = Array.from({ length: N }, () => ({
-      x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 4 + Math.random() * 7, a: Math.random() * 6.28,
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 5 + Math.random() * 5, a: Math.random() * 6.28,
       va: (Math.random() - .5) * .02, vy: .22 + Math.random() * .45, sw: Math.random() * 6.28, sa: .3 + Math.random() * .7,
-      c: COLS[(Math.random() * COLS.length) | 0], al: .16 + Math.random() * .26, star: Math.random() < .28
+      c: COLS[(Math.random() * COLS.length) | 0], al: .08 + Math.random() * .12, star: false
     }));
     let sv = 0, lastSY = scrollY, petalsOn = true;
     document.addEventListener("visibilitychange", () => { petalsOn = !document.hidden; if (petalsOn) requestAnimationFrame(petalFrame); });
@@ -997,11 +997,6 @@
         cs.forEach((c, i) => { const m = i - (n - 1) / 2;
           if (d >= 1) { c.style.translate = c.style.rotate = ""; }
           else { c.style.translate = `${(-m * (c.offsetWidth + 14) * (1 - d)).toFixed(0)}px ${((1 - d) * -40).toFixed(0)}px`; c.style.rotate = `${(m * 22 * (1 - d)).toFixed(1)}deg`; } }); }
-
-      // 4. letter: the envelope is thrown in on an arc, spinning as it comes
-      { const r = post.getBoundingClientRect(), p = clamp((r.top - vh * .25) / (vh * .75));
-        if (p <= 0 || r.top < 0) post.style.translate = post.style.rotate = post.style.scale = "";
-        else { const e = p * p; post.style.translate = `${(-1.15 * vw * e * (vw < 700 ? .55 : .6)).toFixed(0)}px ${(-Math.sin(p * Math.PI) * vh * .32 + (p * vh * .1)).toFixed(0)}px`; post.style.rotate = `${(-p * 300).toFixed(0)}deg`; post.style.scale = (1 - p * .55).toFixed(3); } }
 
       // 5. cake: the lights go down and a spotlight finds the cake
       { const r = cakeArt.getBoundingClientRect(), c = (r.top + r.height / 2 - vh / 2) / vh, k = clamp(1 - Math.abs(c) / .65);

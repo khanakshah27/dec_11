@@ -85,7 +85,7 @@ body:not(.intro-on) .swash path { stroke-dashoffset: 0; }
 .section { position: relative; padding: 110px 24px; max-width: 1100px; margin: 0 auto; text-align: center; }
 .section > *:not(.deco) { position: relative; z-index: 1; }
 .deco { position: absolute !important; inset: 0; overflow: hidden; pointer-events: none; z-index: 0 !important; }
-.doodle { position: absolute; display: block; opacity: .5; will-change: translate; animation: spin var(--spin, 40s) linear infinite; filter: drop-shadow(0 0 10px rgba(242,160,176,.25)); }
+.doodle { position: absolute; display: block; opacity: .13; will-change: translate; animation: spin var(--spin, 40s) linear infinite; }
 .doodle svg { width: 100%; height: 100%; display: block; overflow: visible; }
 /* soft wavy edges on the panels */
 .section.band::before, .section.band::after { content: ""; position: absolute; left: 0; right: 0; height: 56px; background: inherit; pointer-events: none;
@@ -340,9 +340,9 @@ body.intro-on .hero .hb, body.intro-on .hero .who { opacity: 0; }
 body { position: relative; overflow-x: clip; }
 .thread { position: absolute; left: 0; top: 0; width: 100%; z-index: 1; pointer-events: none; overflow: visible; }
 .thread path { fill: none; stroke-linecap: round; }
-.th-base { stroke: rgba(233,201,139,.12); stroke-width: 2; stroke-dasharray: 2 9; }
-.th-line { stroke: url(#thg); stroke-width: 3; opacity: .75; filter: drop-shadow(0 0 6px rgba(242,160,176,.6)); }
-.th-bead { fill: #fff3df; filter: drop-shadow(0 0 8px #e9c98b) drop-shadow(0 0 16px #f2a0b0); }
+.th-base { stroke: rgba(233,201,139,.07); stroke-width: 2; stroke-dasharray: 2 9; }
+.th-line { stroke: url(#thg); stroke-width: 2; opacity: .4; }
+.th-bead { fill: #f3dba0; opacity: .8; }
 @media (prefers-reduced-motion: reduce) { .thread { display: none; } }
 
 /* ---- sky: changing backdrop ---- */
