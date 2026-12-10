@@ -330,7 +330,7 @@ body.intro-on .hero .hb, body.intro-on .hero .who { opacity: 0; }
 .cursor.hot { width: 64px; height: 64px; margin: -13px 0 0 -13px; background: radial-gradient(circle, rgba(242,160,176,.34), rgba(233,201,139,.1) 70%); border-color: rgba(242,160,176,.95); }
 @media (pointer: coarse) { .cursor { display: none; } }
 .hero-art { transform: translate3d(calc(var(--hx, 0) * -22px), calc(var(--hy, 0) * -16px), 0); transition: transform .5s ease-out; }
-.hero > :not(.hero-art) { translate: 0 calc(var(--hp, 0) * -70px); }
+.hero > :not(.hero-art) { translate: 0 calc(var(--hp, 0) * -70px); scale: calc(1 + var(--hp, 0) * .2); filter: blur(calc(var(--hp, 0) * 6px)); }
 .mail, .btn, .chip { transition-property: transform, translate, color, border-color, box-shadow, background, filter; }
 .rib2 { margin: 30px 0 10px; }
 .easel, .mpal, .post, .cake, .bubbles { will-change: transform; transform-origin: 50% 60%; }
@@ -338,13 +338,22 @@ body.intro-on .hero .hb, body.intro-on .hero .who { opacity: 0; }
 
 /* ---- flow: winding thread + side-swinging chapters ---- */
 body { position: relative; overflow-x: clip; }
-main > section > *:not(.deco) { left: var(--sx, 0); }
 .thread { position: absolute; left: 0; top: 0; width: 100%; z-index: 1; pointer-events: none; overflow: visible; }
 .thread path { fill: none; stroke-linecap: round; }
 .th-base { stroke: rgba(233,201,139,.12); stroke-width: 2; stroke-dasharray: 2 9; }
 .th-line { stroke: url(#thg); stroke-width: 3; opacity: .75; filter: drop-shadow(0 0 6px rgba(242,160,176,.6)); }
 .th-bead { fill: #fff3df; filter: drop-shadow(0 0 8px #e9c98b) drop-shadow(0 0 16px #f2a0b0); }
-@media (prefers-reduced-motion: reduce) { .thread { display: none; } main > section > * { left: 0 !important; } }
+@media (prefers-reduced-motion: reduce) { .thread { display: none; } }
 
 /* ---- sky: changing backdrop ---- */
 .bgsky { position: fixed; inset: 0; z-index: -3; pointer-events: none; background: var(--bg); }
+
+/* ---- scenes ---- */
+.curtain { position: absolute; top: -55px; bottom: -55px; width: 51%; z-index: 4; pointer-events: none; will-change: transform;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 38px, rgba(255,255,255,.07) 38px 56px, transparent 56px 76px), linear-gradient(180deg, #6d2238, #4a1527 60%, #34101c); box-shadow: 0 0 70px rgba(0,0,0,.7); }
+.curtain.cl { left: 0; transform-origin: 0 0; border-right: 3px solid #e9c98b; }
+.curtain.cr { right: 0; transform-origin: 100% 0; border-left: 3px solid #e9c98b; }
+.curtain::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(180deg, #f3dba0, #b98f45); }
+.dim { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; }
+.mpal { will-change: clip-path; }
+#studio > .curtain { position: absolute !important; z-index: 4; }

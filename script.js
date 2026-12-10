@@ -914,7 +914,6 @@
         const c = (r.top + Math.min(r.height, vh) * .5 - vh * .5) / vh;      // >0 below centre, <0 above
         const e = c > 0 ? ease(Math.min(1, c / .75)) : -ease(Math.min(1, -c / 1.1)) * .4;
         const amp = sm ? 7 : 15;
-        el.style.setProperty("--sx", (d * e * amp).toFixed(2) + "vw");
       }
       scrub();
     }
@@ -956,5 +955,61 @@
     addEventListener("load", () => { place(); queue(); });
     [300, 1500, 4000, 8000].forEach(ms => setTimeout(() => { place(); paint(); }, ms));
     place(); paint();
+  })();
+
+  // ---------- scenes: each chapter arrives in its own way, driven by the scroll ----------
+  (function scenes() {
+    if (reduceMotion) return;
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const eo = t => 1 - Math.pow(1 - t, 3), eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const collage = $("collage"), studio = $("studio"), pal = $("palette"), post = $("post"), cakeArt = $("cakeArt"), letters = $("letters");
+
+    // curtains for the painting studio
+    const cl = document.createElement("div"), cr = document.createElement("div");
+    cl.className = "curtain cl"; cr.className = "curtain cr"; cl.setAttribute("aria-hidden", "true"); cr.setAttribute("aria-hidden", "true");
+    studio.appendChild(cl); studio.appendChild(cr);
+    // a dimmed room with a spotlight for the cake
+    const dim = document.createElement("div"); dim.className = "dim"; dim.setAttribute("aria-hidden", "true"); document.body.appendChild(dim);
+    const bubs = () => [...document.querySelectorAll("#collage-grid .bub")];
+    const chips = () => [...document.querySelectorAll("#palChips .chip")];
+    const mpal = $("mpal");
+
+    let q = false;
+    function frame() {
+      q = false; const vh = innerHeight, vw = innerWidth;
+
+      // 1. collage: the page opens like an iris from the middle of the screen, photos float up at different depths
+      { const r = collage.getBoundingClientRect(), p = clamp((vh * .9 - r.top) / (vh * .95));
+        if (p >= 1 || r.bottom < 0) collage.style.clipPath = "";
+        else { const R = eio(p) * Math.hypot(vw, vh) * .78; collage.style.clipPath = `circle(${R.toFixed(0)}px at 50% ${(vh * .5 - r.top).toFixed(0)}px)`; }
+        const e = eo(p); bubs().forEach((b, i) => { b.style.marginTop = p >= 1 ? "" : ((1 - e) * (70 + (i % 3) * 90)).toFixed(0) + "px"; }); }
+
+      // 2. studio: velvet curtains part to reveal the easel
+      { const r = studio.getBoundingClientRect(), p = clamp((vh * .8 - r.top) / (vh * .85)), e = eio(p);
+        const gone = p >= 1 || r.bottom < 0; cl.style.visibility = cr.style.visibility = gone ? "hidden" : "visible";
+        cl.style.transform = `translateX(${(-e * 102).toFixed(1)}%) skewX(${(e * 3).toFixed(1)}deg)`; cr.style.transform = `translateX(${(e * 102).toFixed(1)}%) skewX(${(-e * 3).toFixed(1)}deg)`; }
+
+      // 3. palette: a sweeping diagonal wipe, then the chips are dealt out like a hand of cards
+      { const r = mpal.getBoundingClientRect(), p = clamp((vh * .95 - r.top) / (vh * .75)), e = eio(p);
+        if (p >= 1 || r.bottom < 0) mpal.style.clipPath = "";
+        else { const a = e * 135; mpal.style.clipPath = `polygon(0 0, ${a.toFixed(1)}% 0, ${(a - 35).toFixed(1)}% 100%, 0 100%)`; }
+        const cs = chips(), n = cs.length, d = eo(clamp((vh * .8 - r.top) / (vh * .55)));
+        cs.forEach((c, i) => { const m = i - (n - 1) / 2;
+          if (d >= 1) { c.style.translate = c.style.rotate = ""; }
+          else { c.style.translate = `${(-m * (c.offsetWidth + 14) * (1 - d)).toFixed(0)}px ${((1 - d) * -40).toFixed(0)}px`; c.style.rotate = `${(m * 22 * (1 - d)).toFixed(1)}deg`; } }); }
+
+      // 4. letter: the envelope is thrown in on an arc, spinning as it comes
+      { const r = post.getBoundingClientRect(), p = clamp((r.top - vh * .25) / (vh * .75));
+        if (p <= 0 || r.top < 0) post.style.translate = post.style.rotate = post.style.scale = "";
+        else { const e = p * p; post.style.translate = `${(-1.15 * vw * e * (vw < 700 ? .55 : .6)).toFixed(0)}px ${(-Math.sin(p * Math.PI) * vh * .32 + (p * vh * .1)).toFixed(0)}px`; post.style.rotate = `${(-p * 300).toFixed(0)}deg`; post.style.scale = (1 - p * .55).toFixed(3); } }
+
+      // 5. cake: the lights go down and a spotlight finds the cake
+      { const r = cakeArt.getBoundingClientRect(), c = (r.top + r.height / 2 - vh / 2) / vh, k = clamp(1 - Math.abs(c) / .65);
+        dim.style.opacity = (eo(k) * .85).toFixed(3);
+        dim.style.background = `radial-gradient(circle ${Math.round(Math.min(vw, vh) * .34 + 60)}px at ${(r.left + r.width / 2).toFixed(0)}px ${(r.top + r.height * .45).toFixed(0)}px, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 55%, rgba(8,4,12,.72) 100%)`; }
+    }
+    const queue = () => { if (!q) { q = true; requestAnimationFrame(frame); } };
+    addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue);
+    setTimeout(queue, 500); setTimeout(queue, 2500); frame();
   })();
 })();
