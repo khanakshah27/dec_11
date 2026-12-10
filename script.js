@@ -769,4 +769,105 @@
     }
     requestAnimationFrame(frame);
   })();
+
+  // ---------- more life: drifting petals, colour wash, cursor glow, magnetic buttons, hero parallax, scroll tilt ----------
+  (function alive() {
+    if (reduceMotion) return;
+    const vh = () => innerHeight;
+
+    // 1. petals and sparkles drifting through the page; they swirl faster when you scroll
+    const pc = $("petals"), px = pc.getContext("2d");
+    const fit = () => { pc.width = innerWidth; pc.height = innerHeight; };
+    addEventListener("resize", fit); fit();
+    const COLS = ["242,160,176", "233,201,139", "255,236,220", "255,194,207"];
+    const N = innerWidth < 600 ? 14 : 28;
+    const ps = Array.from({ length: N }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 4 + Math.random() * 7, a: Math.random() * 6.28,
+      va: (Math.random() - .5) * .02, vy: .22 + Math.random() * .45, sw: Math.random() * 6.28, sa: .3 + Math.random() * .7,
+      c: COLS[(Math.random() * COLS.length) | 0], al: .16 + Math.random() * .26, star: Math.random() < .28
+    }));
+    let sv = 0, lastSY = scrollY, petalsOn = true;
+    document.addEventListener("visibilitychange", () => { petalsOn = !document.hidden; if (petalsOn) requestAnimationFrame(petalFrame); });
+    function petalFrame() {
+      if (!petalsOn) return;
+      const dy = scrollY - lastSY; lastSY = scrollY; sv += (dy - sv) * .12;
+      px.clearRect(0, 0, pc.width, pc.height);
+      for (const p of ps) {
+        p.sw += .012; p.a += p.va;
+        p.y += p.vy - sv * .55; p.x += Math.sin(p.sw) * p.sa + sv * .08;
+        if (p.y > pc.height + 20) { p.y = -20; p.x = Math.random() * pc.width; }
+        if (p.y < -30) { p.y = pc.height + 20; p.x = Math.random() * pc.width; }
+        if (p.x > pc.width + 20) p.x = -20; if (p.x < -20) p.x = pc.width + 20;
+        px.save(); px.translate(p.x, p.y); px.rotate(p.a); px.fillStyle = `rgba(${p.c},${p.al})`;
+        if (p.star) { px.beginPath(); for (let k = 0; k < 4; k++) { px.rotate(Math.PI / 2); px.moveTo(0, 0); px.quadraticCurveTo(p.r * .25, p.r * .25, 0, p.r); px.quadraticCurveTo(-p.r * .25, p.r * .25, 0, 0); } px.fill(); }
+        else { px.beginPath(); px.ellipse(0, 0, p.r, p.r * .52, 0, 0, 6.3); px.fill(); }
+        px.restore();
+      }
+      requestAnimationFrame(petalFrame);
+    }
+    requestAnimationFrame(petalFrame);
+
+    // 2. a soft colour wash behind the page that changes with the section you are in
+    const wash = $("wash");
+    const WASH = { collage: "242,160,176", studio: "233,201,139", mpal: "159,194,168", letters: "255,194,207", cake: "233,201,139" };
+    const wspy = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      wash.style.setProperty("--wc", `rgba(${WASH[en.target.dataset.wash]},.2)`);
+      wash.style.setProperty("--wy", (en.target.dataset.wash === "cake" ? 72 : 36) + "%");
+      wash.style.setProperty("--wx", ({ collage: 20, studio: 80, mpal: 30, letters: 75, cake: 50 })[en.target.dataset.wash] + "%");
+    }), { rootMargin: "-45% 0px -45% 0px" });
+    [["collage", "collage"], ["studio", "studio"], ["mpal", "mpal"], ["letters", "letters"], ["cake", "cake"]].forEach(([id, key]) => {
+      const el = $(id); if (el) { el.dataset.wash = key; wspy.observe(el); }
+    });
+
+    // 3. cursor glow + magnetic buttons (only with a mouse)
+    if (finePointer) {
+      const cur = $("cursor"); let cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy, vis = false;
+      addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        tx = e.clientX; ty = e.clientY; if (!vis) { vis = true; cur.style.opacity = 1; }
+        const hot = e.target.closest && e.target.closest("button, a, .bub, .chip, .mail, .btn");
+        cur.classList.toggle("hot", !!hot);
+      }, { passive: true });
+      document.addEventListener("pointerleave", () => { cur.style.opacity = 0; vis = false; });
+      (function follow() { cx += (tx - cx) * .16; cy += (ty - cy) * .16; cur.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(follow); })();
+      const mags = [...document.querySelectorAll(".btn, .chip, .mail")];
+      addEventListener("pointermove", e => {
+        for (const m of mags) {
+          const r = m.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue;
+          const mx = r.left + r.width / 2, my = r.top + r.height / 2, dx = e.clientX - mx, dy = e.clientY - my, d = Math.hypot(dx, dy), R = Math.max(r.width, r.height) * .9;
+          if (d < R) m.style.translate = `${(dx * .14).toFixed(1)}px ${(dy * .2).toFixed(1)}px`; else if (m.style.translate) m.style.translate = "";
+        }
+      }, { passive: true });
+    }
+
+    // 4. hero: shapes follow the mouse a little, the badge turns with the scroll, the title drifts up as you leave
+    const hero = document.querySelector(".hero"), art = document.querySelector(".hero-art"), badge = document.querySelector(".badge");
+    if (finePointer && hero) hero.addEventListener("pointermove", e => {
+      const r = hero.getBoundingClientRect();
+      art.style.setProperty("--hx", ((e.clientX - r.left) / r.width - .5).toFixed(3));
+      art.style.setProperty("--hy", ((e.clientY - r.top) / r.height - .5).toFixed(3));
+    });
+
+    // 5. big pieces tilt back slightly in 3D as they enter and leave the screen
+    const tilts = [".easel", ".mpal", ".post", ".cake", ".bubbles"].map(q => document.querySelector(q)).filter(Boolean);
+    let tq = false;
+    function tiltFrame() {
+      tq = false;
+      const H = vh();
+      for (const el of tilts) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > H + 100) continue;
+        const p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - H / 2) / H));
+        el.style.transform = `perspective(1300px) rotateX(${(p * 9).toFixed(2)}deg) scale(${(1 - Math.abs(p) * .045).toFixed(3)})`;
+      }
+      if (hero) {
+        const hp = Math.min(1, Math.max(0, scrollY / (H * .9)));
+        hero.style.setProperty("--hp", hp.toFixed(3));
+        if (badge) badge.style.rotate = (scrollY * .12).toFixed(1) + "deg";
+      }
+    }
+    const queueTilt = () => { if (!tq) { tq = true; requestAnimationFrame(tiltFrame); } };
+    addEventListener("scroll", queueTilt, { passive: true }); addEventListener("resize", queueTilt); tiltFrame();
+  })();
 })();
