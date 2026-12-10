@@ -335,3 +335,13 @@ body.intro-on .hero .hb, body.intro-on .hero .who { opacity: 0; }
 .rib2 { margin: 30px 0 10px; }
 .easel, .mpal, .post, .cake, .bubbles { will-change: transform; transform-origin: 50% 60%; }
 @media (prefers-reduced-motion: reduce) { #petals, .cursor, .wash { display: none; } }
+
+/* ---- flow: winding thread + side-swinging chapters ---- */
+body { position: relative; overflow-x: clip; }
+main > section > *:not(.deco) { left: var(--sx, 0); }
+.thread { position: absolute; left: 0; top: 0; width: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+.thread path { fill: none; stroke-linecap: round; }
+.th-base { stroke: rgba(233,201,139,.12); stroke-width: 2; stroke-dasharray: 2 9; }
+.th-line { stroke: url(#thg); stroke-width: 3; opacity: .75; filter: drop-shadow(0 0 6px rgba(242,160,176,.6)); }
+.th-bead { fill: #fff3df; filter: drop-shadow(0 0 8px #e9c98b) drop-shadow(0 0 16px #f2a0b0); }
+@media (prefers-reduced-motion: reduce) { .thread { display: none; } main > section > * { left: 0 !important; } }

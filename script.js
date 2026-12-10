@@ -870,4 +870,59 @@
     const queueTilt = () => { if (!tq) { tq = true; requestAnimationFrame(tiltFrame); } };
     addEventListener("scroll", queueTilt, { passive: true }); addEventListener("resize", queueTilt); tiltFrame();
   })();
+
+  // ---------- flow: the page snakes left and right instead of only falling down ----------
+  (function flow() {
+    if (reduceMotion) return;
+    const secs = [...document.querySelectorAll("main > section, main > .ribbons")].filter(e => e.id !== "");
+    const dirs = { collage: -1, studio: 1, palette: -1, letters: 1, cake: -1 };
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const small = () => innerWidth < 700;
+
+    // winding thread that draws itself as you scroll, with a glowing bead riding the tip
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "thread"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<defs><linearGradient id="thg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a0b0"/><stop offset=".5" stop-color="#e9c98b"/><stop offset="1" stop-color="#f2a0b0"/></linearGradient></defs><path class="th-base"/><path class="th-line"/><circle class="th-bead" r="7"/>';
+    document.body.appendChild(svg);
+    const base = svg.querySelector(".th-base"), line = svg.querySelector(".th-line"), bead = svg.querySelector(".th-bead");
+    let len = 1, H = 1;
+    function build() {
+      H = document.documentElement.scrollHeight; const W = innerWidth;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
+      const pts = [[W * .5, 120]];
+      secs.forEach((el, i) => { const r = el.getBoundingClientRect(), y = r.top + scrollY + Math.min(r.height * .5, 520); pts.push([i % 2 ? W * (small() ? .93 : .955) : W * (small() ? .07 : .045), y]); });
+      pts.push([W * .5, H - 60]);
+      let d = `M${pts[0][0]},${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = (y0 + y1) / 2; d += ` C${x0},${m} ${x1},${m} ${x1},${y1}`; }
+      base.setAttribute("d", d); line.setAttribute("d", d);
+      len = line.getTotalLength(); line.style.strokeDasharray = len; scrub();
+    }
+    function scrub() {
+      const p = Math.min(1, Math.max(0, (scrollY + innerHeight * .55) / H)), L = len * p;
+      line.style.strokeDashoffset = len - L;
+      const pt = line.getPointAtLength(Math.max(1, L)); bead.setAttribute("cx", pt.x); bead.setAttribute("cy", pt.y);
+    }
+
+    // every chapter slides in from alternating sides with a slight turn, and swings away the other way
+    let q = false;
+    function frame() {
+      q = false; const vh = innerHeight, sm = small();
+      for (const el of secs) {
+        const key = el.id, d = dirs[key]; if (!d) continue;
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -vh * .5 || r.top > vh * 1.5) continue;
+        const c = (r.top + Math.min(r.height, vh) * .5 - vh * .5) / vh;      // >0 below centre, <0 above
+        const e = c > 0 ? ease(Math.min(1, c / .75)) : -ease(Math.min(1, -c / 1.1)) * .4;
+        const amp = sm ? 7 : 15;
+        el.style.setProperty("--sx", (d * e * amp).toFixed(2) + "vw");
+      }
+      scrub();
+    }
+    const queue = () => { if (!q) { q = true; requestAnimationFrame(frame); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", () => { build(); queue(); });
+    addEventListener("load", () => { build(); queue(); });
+    setTimeout(build, 800); setTimeout(build, 3000); setTimeout(build, 7000);
+    build(); frame();
+  })();
 })();
