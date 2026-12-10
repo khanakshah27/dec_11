@@ -20,16 +20,6 @@ window.CONTENT = {
     folder: "photos",
   },
 
-  wrapped: {
-    title: "Mumma, Wrapped",
-    sub: "Your year in numbers (we counted, mostly).",
-    stats: [
-      { n: 365, label: "days you worried about us anyway" },
-      { n: 1200, label: "times you asked “did you eat?”" },
-      { text: "∞", label: "beautiful things painted" },
-    ],
-  },
-
   letters: {
     title: "A Letter For You",
     sub: "Tap the envelope.",

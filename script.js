@@ -352,21 +352,6 @@
     if (es[0].isIntersecting && !painted) { setTimeout(() => { if (!painted) paint(); }, 600); o.disconnect(); }
   }, { threshold: .55 }).observe(board);
 
-  // ---------- wrapped ----------
-  $("wrappedTitle").textContent = C.wrapped.title;
-  $("wrappedSub").textContent = C.wrapped.sub;
-  $("stats").innerHTML = C.wrapped.stats.map(s =>
-    `<div class="stat reveal" data-anim="flip">${s.text ? `<b>${esc(s.text)}</b>` : `<b data-n="${Number(s.n)}">0</b>`}<span>${esc(s.label)}</span></div>`).join("");
-
-  function countUp(el) {
-    const n = +el.dataset.n, dur = reduceMotion ? 0 : 1400, t0 = performance.now();
-    (function s(t) {
-      const k = dur ? Math.min((t - t0) / dur, 1) : 1;
-      el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString();
-      if (k < 1) requestAnimationFrame(s);
-    })(t0);
-  }
-
   // ---------- palette ----------
   $("paletteTitle").textContent = C.palette.title;
   $("paletteSub").textContent = C.palette.sub;
@@ -384,72 +369,57 @@
     <rect x="26" y="148" width="68" height="36" rx="5" fill="#fffdf8" opacity=".96"/>
     <text class="bl-name" x="60" y="173" text-anchor="middle" font-size="18" fill="#2f3e4e">${esc(w.name)}</text>
   </svg>`;
-  // Four bottles at the corners of a square. Their brushes paint the four sides, all at the same moment.
+  // Four bottles sit at the corners of a square, each with its paint stroke right beside it.
+  // On scroll, all four brushes lift out and paint their strokes at the same moment.
   const SW = C.palette.swatches.slice(0, 4);
-  const CORNER = [[16, 16], [84, 16], [84, 84], [16, 84]];      // % of the square
-  const TH = 5.6;                                                 // stroke thickness, %
-  const DIR = ["inset(0 100% 0 0)", "inset(0 0 100% 0)", "inset(0 0 0 100%)", "inset(100% 0 0 0)"]; // where each stroke starts
-  const bars = [], bottleEls = [], brushEls = [];
-  const barBox = k => {
-    const [x0, y0] = CORNER[k], [x1, y1] = CORNER[(k + 1) % 4], h = TH / 2;
-    return [Math.min(x0, x1) - h, Math.min(y0, y1) - h, Math.abs(x1 - x0) + TH, Math.abs(y1 - y0) + TH];
-  };
+  const cells = [], strokes = [], bottleEls = [], brushEls = [];
   SW.forEach((w, k) => {
-    const [bx, by, bw, bh] = barBox(k);
-    const bar = document.createElement("div");
-    bar.className = "sq-bar"; bar.style.cssText = `left:${bx}%;top:${by}%;width:${bw}%;height:${bh}%;background:${w.color};clip-path:${DIR[k]}`;
-    sq.appendChild(bar); bars.push(bar);
-  });
-  const lines = document.createElement("div"); lines.className = "sq-lines";
-  lines.innerHTML = SW.map(w => `<p style="color:${esc(w.color)}">${esc(w.text)}</p>`).join("");
-  sq.appendChild(lines);
-  SW.forEach((w, k) => {
+    const cell = document.createElement("div");
+    cell.className = "pcell" + (k % 2 ? " rev" : "");
     const b = document.createElement("button");
     b.className = "bottle"; b.style.setProperty("--c", w.color);
-    b.style.left = (CORNER[k][0] - 10) + "%"; b.style.top = (CORNER[k][1] - 17) + "%";
     b.setAttribute("aria-label", `${w.name}: tap to paint again`);
     b.innerHTML = bottleSVG(w);
-    b.addEventListener("click", () => paintSide(k, true));
-    sq.appendChild(b); bottleEls.push(b);
+    b.addEventListener("click", () => paintSide(k));
+    const st = document.createElement("div"); st.className = "ps";
+    const wob = ["M24 70 C70 34 120 98 190 62 S320 40 378 68", "M20 62 C80 98 140 30 210 66 S330 96 380 58"][k % 2];
+    st.innerHTML = `<svg class="ps-paint" viewBox="0 0 400 132" preserveAspectRatio="none" aria-hidden="true"><path d="${wob}" fill="none" stroke="${esc(w.color)}" stroke-width="104" stroke-linecap="round" opacity=".95"/></svg><p class="ps-text">${esc(w.text)}</p>`;
+    cell.append(b, st); sq.appendChild(cell);
     const br = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     br.setAttribute("viewBox", "0 0 44 176"); br.setAttribute("class", "sq-brush"); br.setAttribute("aria-hidden", "true");
     br.innerHTML = `<rect x="17" y="0" width="10" height="130" rx="5" fill="#f2c88f"/><rect x="15.5" y="120" width="13" height="22" rx="2.5" fill="#cfd8de"/><path d="M15 140 L29 140 L27 166 Q22 176 17 166 Z" fill="${esc(w.color)}"/>`;
-    sq.appendChild(br); brushEls.push(br);
+    sq.appendChild(br);
+    cells.push(cell); strokes.push(st); bottleEls.push(b); brushEls.push(br);
   });
 
-  const SIDE_MS = 2400;
-  function paintSide(k, solo) {
-    const bar = bars[k], br = brushEls[k], bottle = bottleEls[k], S = sq.clientWidth;
-    const px = v => v / 100 * S;
-    if (reduceMotion) { bar.style.clipPath = "inset(0)"; return; }
-    bar.getAnimations().forEach(a => a.cancel()); br.getAnimations().forEach(a => a.cancel());
-    const [x0, y0] = CORNER[k], [x1, y1] = CORNER[(k + 1) % 4];
-    const fh = S * .24, fw = fh * 44 / 176;
+  const SIDE_MS = 2600;
+  function paintSide(k) {
+    const st = strokes[k], paint = st.querySelector(".ps-paint"), text = st.querySelector(".ps-text");
+    const rev = k % 2 === 1, from = rev ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", full = "inset(0 0 0 0)";
+    if (reduceMotion) { paint.style.clipPath = text.style.clipPath = full; return; }
+    [paint, text, brushEls[k]].forEach(n => n.getAnimations().forEach(a => a.cancel()));
+    const sqR = sq.getBoundingClientRect(), sr = st.getBoundingClientRect(), bt = bottleEls[k], bR = bt.getBoundingClientRect(), br = brushEls[k];
+    const fh = Math.min(170, sqR.width * .22), fw = fh * 44 / 176;
     br.style.width = fw + "px"; br.style.height = fh + "px";
     const at = (x, y, a) => `translate(${x - fw / 2}px, ${y - fh}px) rotate(${a}deg)`;
-    const start = { x: px(CORNER[k][0]), y: px(CORNER[k][1]) + S * .04 };
-    const N = 30, frames = [{ transform: at(start.x, start.y, 8), opacity: 1, offset: 0 }];
+    const y0 = sr.top - sqR.top + sr.height * .5 + fh * .06;
+    const xa = (rev ? sr.right : sr.left) - sqR.left + (rev ? -1 : 1) * sr.width * .06;
+    const xb = (rev ? sr.left : sr.right) - sqR.left + (rev ? 1 : -1) * sr.width * .06;
+    const start = { x: bR.left - sqR.left + bR.width * .5, y: bR.top - sqR.top + bR.height * .62 };
+    const N = 32, frames = [{ transform: at(start.x, start.y, 8), opacity: 1, offset: 0 }];
     for (let i = 0; i <= N; i++) {
-      const f = i / N, wob = Math.sin(f * Math.PI * 5) * S * .006;
-      const vertical = x0 === x1;
-      frames.push({
-        transform: at(px(x0 + (x1 - x0) * f) + (vertical ? wob : 0), px(y0 + (y1 - y0) * f) + S * .035 + (vertical ? 0 : wob), 28 + Math.sin(f * Math.PI * 4) * 4),
-        opacity: 1, offset: .14 + .74 * f });
+      const f = i / N;
+      frames.push({ transform: at(xa + (xb - xa) * f, y0 + Math.sin(f * Math.PI * 5) * fh * .035, 28 + Math.sin(f * Math.PI * 4) * 4), opacity: 1, offset: .15 + .73 * f });
     }
-    frames.push({ transform: at(px(x1), px(y1) + S * .02, 14), opacity: 0, offset: 1 });
-    bottle.classList.add("lent", "active");
+    frames.push({ transform: at(xb, y0 + fh * .02, 14), opacity: 0, offset: 1 });
+    bt.classList.add("lent", "active");
     br.style.opacity = 1;
-    const anim = br.animate(frames, { duration: SIDE_MS, easing: "linear", fill: "forwards" });
-    bar.animate([{ clipPath: DIR[k] }, { clipPath: DIR[k], offset: .14 }, { clipPath: "inset(0 0 0 0)", offset: .88 }, { clipPath: "inset(0 0 0 0)" }], { duration: SIDE_MS, easing: "linear", fill: "forwards" });
-    anim.finished.then(() => { br.style.opacity = 0; bottle.classList.remove("lent"); }, () => {});
-    if (solo) return;
+    br.animate(frames, { duration: SIDE_MS, easing: "linear", fill: "forwards" }).finished.then(() => { br.style.opacity = 0; bt.classList.remove("lent"); }, () => {});
+    paint.animate([{ clipPath: from }, { clipPath: from, offset: .15 }, { clipPath: full, offset: .88 }, { clipPath: full }], { duration: SIDE_MS, easing: "linear", fill: "forwards" });
+    text.animate([{ clipPath: from }, { clipPath: full }], { duration: 1500, delay: SIDE_MS * .62, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" });
   }
-  function writeLines() {
-    if (reduceMotion) { lines.style.clipPath = "inset(0)"; return; }
-    lines.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 1800, delay: SIDE_MS * .8, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" });
-  }
-  let sqDone = false;
-  const paintAll = () => { if (sqDone) return; sqDone = true; SW.forEach((_, k) => paintSide(k)); writeLines(); };
+  let palDone = false;
+  const paintAll = () => { if (palDone) return; palDone = true; SW.forEach((_, k) => paintSide(k)); };
   if (!reduceMotion && "IntersectionObserver" in window) {
     const sio = new IntersectionObserver(es => { if (es[0].isIntersecting) { sio.disconnect(); paintAll(); } }, { threshold: .3 });
     sio.observe(sq);
@@ -651,8 +621,6 @@
     entries.forEach(en => {
       if (!en.isIntersecting) return;
       en.target.classList.add("in");
-      const num = en.target.querySelector("b[data-n]") || (en.target.matches("b[data-n]") ? en.target : null);
-      if (num) countUp(num);
       io.unobserve(en.target);
     });
   }, { threshold: .15 });
@@ -685,7 +653,6 @@
     const DECO = {
       collage: [["flower", "#f2a0b0", 110, 3, 6, .10], ["star", "#e9c98b", 70, 90, 14, -.14], ["squiggle", "#f6eee6", 120, 90, 62, .08], ["ring", "#e9c98b", 80, 2, 72, -.10]],
       studio: [["star", "#f2a0b0", 64, 5, 12, -.12], ["flower", "#e9c98b", 100, 88, 8, .12], ["heart", "#f2a0b0", 60, 92, 70, -.10], ["squiggle", "#f6eee6", 110, 3, 78, .10]],
-      wrapped: [["ring", "#f6eee6", 90, 4, 10, .12], ["flower", "#f6eee6", 120, 89, 68, -.10], ["star", "#f2a0b0", 50, 92, 12, .14]],
       palette: [["squiggle", "#f2a0b0", 130, 2, 14, .10], ["star", "#e9c98b", 60, 92, 10, -.12], ["flower", "#f6eee6", 100, 89, 72, .10], ["heart", "#e9c98b", 54, 4, 76, -.10]],
       letters: [["heart", "#f2a0b0", 60, 4, 12, .12], ["flower", "#e9c98b", 100, 89, 10, -.10], ["squiggle", "#f6eee6", 110, 90, 68, .10], ["star", "#e9c98b", 56, 3, 74, -.12]],
       cake: [["star", "#e9c98b", 70, 6, 10, .12], ["flower", "#f2a0b0", 120, 88, 16, -.10], ["ring", "#f6eee6", 80, 4, 66, -.12], ["heart", "#f2a0b0", 64, 92, 72, .10]],
