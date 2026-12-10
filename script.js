@@ -925,4 +925,36 @@
     setTimeout(build, 800); setTimeout(build, 3000); setTimeout(build, 7000);
     build(); frame();
   })();
+
+  // ---------- sky: the backdrop slowly changes colour from chapter to chapter ----------
+  (function sky() {
+    const el = document.createElement("div"); el.className = "bgsky"; el.setAttribute("aria-hidden", "true"); document.body.prepend(el);
+    const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const STOPS = [
+      ["top",     "#0e1218", "#171325"],
+      ["collage", "#2b1627", "#1b1224"],
+      ["studio",  "#2a2113", "#14171f"],
+      ["mpal",    "#10261f", "#0e1a21"],
+      ["letters", "#2d1524", "#1b1023"],
+      ["cake",    "#2c2012", "#1d1219"]
+    ].map(([id, a, b]) => ({ id, a: hx(a), b: hx(b), y: 0 }));
+    const mid = (c, d, k) => c.map((v, i) => Math.round(v + (d[i] - v) * k));
+    let q = false;
+    function place() {
+      STOPS.forEach(st => { const e = st.id === "top" ? document.querySelector(".hero") : document.getElementById(st.id); if (e) { const r = e.getBoundingClientRect(); st.y = st.id === "top" ? r.top + scrollY + r.height * .3 : r.top + scrollY + Math.min(r.height, innerHeight) * .5; } });
+    }
+    function paint() {
+      q = false; const y = scrollY + innerHeight * .5; let i = 0;
+      while (i < STOPS.length - 2 && y > STOPS[i + 1].y) i++;
+      const A = STOPS[i], B = STOPS[i + 1], k = Math.max(0, Math.min(1, (y - A.y) / Math.max(1, B.y - A.y))), t = k * k * (3 - 2 * k);
+      const top = mid(A.a, B.a, t), bot = mid(A.b, B.b, t);
+      el.style.background = `linear-gradient(180deg, rgb(${top}) 0%, rgb(${bot}) 100%)`;
+    }
+    const queue = () => { if (!q) { q = true; requestAnimationFrame(paint); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", () => { place(); queue(); });
+    addEventListener("load", () => { place(); queue(); });
+    [300, 1500, 4000, 8000].forEach(ms => setTimeout(() => { place(); paint(); }, ms));
+    place(); paint();
+  })();
 })();
