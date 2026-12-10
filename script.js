@@ -885,20 +885,20 @@
     svg.innerHTML = '<defs><linearGradient id="thg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a0b0"/><stop offset=".5" stop-color="#e9c98b"/><stop offset="1" stop-color="#f2a0b0"/></linearGradient></defs><path class="th-base"/><path class="th-line"/><circle class="th-bead" r="7"/>';
     document.body.appendChild(svg);
     const base = svg.querySelector(".th-base"), line = svg.querySelector(".th-line"), bead = svg.querySelector(".th-bead");
-    let len = 1, H = 1;
+    let len = 1, H = 1, y0Cur = 0;
     function build() {
       H = document.documentElement.scrollHeight; const W = innerWidth;
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
-      const pts = [[W * .5, 120]];
+      const hb = document.querySelector(".hero"), y0 = hb ? hb.offsetHeight + 40 : 900, pts = [[W * .5, y0]];
       secs.forEach((el, i) => { const r = el.getBoundingClientRect(), y = r.top + scrollY + Math.min(r.height * .5, 520); pts.push([i % 2 ? W * (small() ? .93 : .955) : W * (small() ? .07 : .045), y]); });
-      pts.push([W * .5, H - 60]);
+      pts.push([W * .5, H - 60]); y0Cur = y0;
       let d = `M${pts[0][0]},${pts[0][1]}`;
       for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = (y0 + y1) / 2; d += ` C${x0},${m} ${x1},${m} ${x1},${y1}`; }
       base.setAttribute("d", d); line.setAttribute("d", d);
       len = line.getTotalLength(); line.style.strokeDasharray = len; scrub();
     }
     function scrub() {
-      const p = Math.min(1, Math.max(0, (scrollY + innerHeight * .55) / H)), L = len * p;
+      const p = Math.min(1, Math.max(0, (scrollY + innerHeight * .55 - y0Cur) / (H - y0Cur))), L = len * p;
       line.style.strokeDashoffset = len - L;
       const pt = line.getPointAtLength(Math.max(1, L)); bead.setAttribute("cx", pt.x); bead.setAttribute("cy", pt.y);
     }
