@@ -355,134 +355,56 @@
   // ---------- palette ----------
   $("paletteTitle").textContent = C.palette.title;
   $("paletteSub").textContent = C.palette.sub;
-  const sq = $("sq");
-  document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="paintRough" x="-5%" y="-15%" width="110%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.11" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');
-  // ----- art: a proper paint brush, a glass paint jar, and a brush stroke with bristle texture -----
-  const slug = w => String(w.name).replace(/[^a-z0-9]/gi, "").toLowerCase();
-  const shadeOf = (hex, k) => { // mix a #rrggbb colour toward black (k<0) or white (k>0)
-    const n = parseInt(hex.slice(1), 16), t = k < 0 ? 0 : 255, p = Math.abs(k);
-    const m = v => Math.round(v + (t - v) * p).toString(16).padStart(2, "0");
-    return "#" + m(n >> 16) + m((n >> 8) & 255) + m(n & 255);
-  };
-  // a 44 x 176 brush: tapered lacquered handle, crimped metal ferrule, paint-loaded bristles (tip at y = 176)
-  const brushArt = w => { const id = slug(w), c = esc(w.color); return `
-    <defs>
-      <linearGradient id="wood-${id}" x1="0" x2="1"><stop offset="0" stop-color="#c98d56"/><stop offset=".45" stop-color="#f3cf9a"/><stop offset="1" stop-color="#b9783f"/></linearGradient>
-      <linearGradient id="metal-${id}" x1="0" x2="1"><stop offset="0" stop-color="#8e99a3"/><stop offset=".4" stop-color="#f1f5f8"/><stop offset=".7" stop-color="#b6c0c8"/><stop offset="1" stop-color="#7b868f"/></linearGradient>
-      <linearGradient id="bris-${id}" x1="0" x2="1"><stop offset="0" stop-color="${shadeOf(w.color, -.25)}"/><stop offset=".45" stop-color="${shadeOf(w.color, .25)}"/><stop offset="1" stop-color="${shadeOf(w.color, -.18)}"/></linearGradient>
-    </defs>
-    <path d="M19.2 3 Q22 -.6 24.8 3 L26.8 126 L17.2 126 Z" fill="url(#wood-${id})"/>
-    <path d="M19.2 3 Q22 -.6 24.8 3 L25.1 27 L18.9 27 Z" fill="${c}"/>
-    <path d="M20.6 6 L21.4 122" stroke="#fff" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>
-    <path d="M16.6 122 L27.4 122 L29 148 L15 148 Z" fill="url(#metal-${id})"/>
-    <path d="M16.2 129 H27.8 M15.8 135 H28.2 M15.4 141 H28.6" stroke="#000" stroke-opacity=".22" stroke-width=".9"/>
-    <path d="M15 148 L29 148 C30.2 159 27.6 169 22 176 C16.4 169 13.8 159 15 148 Z" fill="url(#bris-${id})"/>
-    <path d="M18 150 Q17 162 21 172 M22 150 V172 M26 150 Q27 162 23.4 172" stroke="#fff" stroke-opacity=".38" stroke-width=".7" fill="none" stroke-linecap="round"/>
-    <path d="M18.4 168 C19.8 172 21 175 22 176 C23 175 24.2 172 25.6 168 Z" fill="${shadeOf(w.color, -.12)}"/>`; };
-
-  // a glass paint jar with liquid paint, a wavy surface, reflections and a paper label
-  const bottleSVG = w => { const id = slug(w), c = esc(w.color); return `<svg viewBox="0 0 120 214" aria-hidden="true">
-    <defs>
-      <linearGradient id="glass-${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".05"/><stop offset=".8" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".24"/></linearGradient>
-      <linearGradient id="liq-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shadeOf(w.color, .12)}"/><stop offset="1" stop-color="${shadeOf(w.color, -.2)}"/></linearGradient>
-      <linearGradient id="liqside-${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
-    </defs>
-    <g class="inbrush"><g transform="rotate(8 60 128)"><svg x="38" y="-36" width="44" height="176" viewBox="0 0 44 176" overflow="visible">${brushArt(w)}</svg></g></g>
-    <path d="M16 118 Q38 110 60 118 T104 118 V184 a22 22 0 0 1 -22 22 H38 a22 22 0 0 1 -22 -22 Z" fill="url(#liq-${id})"/>
-    <path d="M16 118 Q38 110 60 118 T104 118 V184 a22 22 0 0 1 -22 22 H38 a22 22 0 0 1 -22 -22 Z" fill="url(#liqside-${id})"/>
-    <path d="M17 118.5 Q38 111 60 118.5 T103 118.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M38 46 H82 V74 Q104 80 104 104 V184 a22 22 0 0 1 -22 22 H38 a22 22 0 0 1 -22 -22 V104 Q16 80 38 74 Z" fill="url(#glass-${id})" stroke="rgba(255,255,255,.95)" stroke-width="3"/>
-    <ellipse cx="60" cy="46" rx="22" ry="6" fill="rgba(255,255,255,.4)" stroke="rgba(255,255,255,.95)" stroke-width="2.5"/>
-    <ellipse cx="60" cy="47" rx="17" ry="3.6" fill="rgba(0,0,0,.28)"/>
-    <path d="M26 112 V176" stroke="rgba(255,255,255,.78)" stroke-width="5" stroke-linecap="round"/>
-    <path d="M27 86 Q29 78 37 76" stroke="rgba(255,255,255,.75)" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M97 112 V158" stroke="rgba(255,255,255,.3)" stroke-width="3.5" stroke-linecap="round"/>
-    <rect x="25" y="150" width="70" height="36" rx="5" fill="#00000030"/>
-    <rect x="25" y="148" width="70" height="36" rx="5" fill="#fffdf8"/>
-    <rect x="28" y="151" width="64" height="30" rx="3" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.2"/>
-    <text class="bl-name" x="60" y="173" text-anchor="middle" font-size="19" fill="#2f3e4e">${esc(w.name)}</text>
-  </svg>`; };
-
-  // paint stroke: a filled, ragged-edged shape with a soft sheen and bristle streaks (the filter roughens the edges like wet paint)
-  const STROKES = [
-    "M8 66 C12 36 52 24 118 31 C186 38 252 21 330 28 C374 32 394 46 391 70 C388 98 362 108 300 104 C232 100 168 114 98 107 C42 102 4 96 8 66 Z",
-    "M10 60 C16 32 70 38 130 30 C196 24 262 40 332 30 C376 26 394 44 390 66 C386 96 352 100 292 106 C224 112 162 96 96 106 C40 112 6 92 10 60 Z",
-  ];
-  const strokeArt = (w, k) => {
-    const id = slug(w), c = esc(w.color), d = STROKES[k % 2];
-    let streaks = "";
-    for (let i = 0; i < 17; i++) {
-      const y = 22 + i * 5.4, x1 = 10 + (i * 37) % 40, x2 = 390 - (i * 53) % 90, dark = i % 3 === 0;
-      streaks += `<path d="M${x1} ${y} C${120 + (i * 17) % 60} ${y - 3} ${240 - (i * 23) % 50} ${y + 3} ${x2} ${y}" stroke="${dark ? "#000" : "#fff"}" stroke-opacity="${dark ? .07 : .16}" stroke-width="${1 + (i % 3) * .5}" fill="none"/>`;
-    }
-    return `<svg class="ps-paint" viewBox="0 0 400 132" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="pg-${id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shadeOf(w.color, .22)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shadeOf(w.color, -.14)}"/></linearGradient>
-        <clipPath id="pc-${id}${k}"><path d="${d}"/></clipPath>
-      </defs>
-      <g filter="url(#paintRough)">
-        <path d="${d}" fill="url(#pg-${id}${k})"/>
-        <g clip-path="url(#pc-${id}${k})">${streaks}</g>
-        <path d="M30 44 C110 36 200 48 330 40" stroke="#fff" stroke-opacity=".28" stroke-width="5" fill="none" stroke-linecap="round"/>
-      </g>
-    </svg>`;
-  };
-  // Four bottles sit at the corners of a square, each with its paint stroke right beside it.
-  // On scroll, all four brushes lift out and paint their strokes at the same moment.
-  const SW = C.palette.swatches.slice(0, 4);
-  const cells = [], strokes = [], bottleEls = [], brushEls = [];
-  SW.forEach((w, k) => {
-    const cell = document.createElement("div");
-    cell.className = "pcell" + (k % 2 ? " rev" : "");
-    const b = document.createElement("button");
-    b.className = "bottle"; b.style.setProperty("--c", w.color);
-    b.setAttribute("aria-label", `${w.name}: tap to paint again`);
-    b.innerHTML = bottleSVG(w);
-    b.addEventListener("click", () => paintSide(k));
-    const st = document.createElement("div"); st.className = "ps";
-    st.innerHTML = strokeArt(w, k) + `<p class="ps-text">${esc(w.text)}</p>`;
-    cell.append(b, st); sq.appendChild(cell);
-    const br = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    br.setAttribute("viewBox", "0 0 44 176"); br.setAttribute("class", "sq-brush"); br.setAttribute("aria-hidden", "true");
-    br.innerHTML = brushArt(w);
-    sq.appendChild(br);
-    cells.push(cell); strokes.push(st); bottleEls.push(b); brushEls.push(br);
+  // Paint chips under a big stage. Pick a chip (or wait) and its colour blooms out across the stage like spreading ink.
+  const SW = C.palette.swatches, stage = $("palStage"), chipsEl = $("palChips"), prog = $("palProg");
+  const mix = (hex, k) => { const n = parseInt(hex.slice(1), 16), t = k < 0 ? 0 : 255, p = Math.abs(k), m = v => Math.round(v + (t - v) * p).toString(16).padStart(2, "0"); return "#" + m(n >> 16) + m((n >> 8) & 255) + m(n & 255); };
+  const lum = hex => { const n = parseInt(hex.slice(1), 16); return (.299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255)) / 255; };
+  const chips = SW.map((w, i) => {
+    const c = document.createElement("button");
+    c.className = "chip"; c.setAttribute("aria-label", w.name + ": " + w.text); c.setAttribute("aria-pressed", "false");
+    c.style.setProperty("--c", w.color);
+    c.innerHTML = `<span class="chip-c" style="background:linear-gradient(160deg, ${mix(w.color, .28)}, ${w.color} 45%, ${mix(w.color, -.16)})"></span><span class="chip-n">${esc(w.name)}</span><span class="chip-h">${esc(w.color.toUpperCase())}</span>`;
+    c.addEventListener("click", () => { show(i, true); });
+    chipsEl.appendChild(c);
+    return c;
   });
-
-  const SIDE_MS = 2600;
-  function paintSide(k) {
-    const st = strokes[k], paint = st.querySelector(".ps-paint"), text = st.querySelector(".ps-text");
-    const rev = k % 2 === 1, from = rev ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", full = "inset(0 0 0 0)";
-    if (reduceMotion) { paint.style.clipPath = text.style.clipPath = full; return; }
-    [paint, text, brushEls[k]].forEach(n => n.getAnimations().forEach(a => a.cancel()));
-    const sqR = sq.getBoundingClientRect(), sr = st.getBoundingClientRect(), bt = bottleEls[k], bR = bt.getBoundingClientRect(), br = brushEls[k];
-    const fh = Math.min(170, sqR.width * .22), fw = fh * 44 / 176;
-    br.style.width = fw + "px"; br.style.height = fh + "px";
-    const at = (x, y, a) => `translate(${x - fw / 2}px, ${y - fh}px) rotate(${a}deg)`;
-    const y0 = sr.top - sqR.top + sr.height * .5 + fh * .06;
-    const xa = (rev ? sr.right : sr.left) - sqR.left + (rev ? -1 : 1) * sr.width * .06;
-    const xb = (rev ? sr.left : sr.right) - sqR.left + (rev ? 1 : -1) * sr.width * .06;
-    const start = { x: bR.left - sqR.left + bR.width * .5, y: bR.top - sqR.top + bR.height * .62 };
-    const N = 32, frames = [{ transform: at(start.x, start.y, 8), opacity: 1, offset: 0 }];
-    for (let i = 0; i <= N; i++) {
-      const f = i / N;
-      frames.push({ transform: at(xa + (xb - xa) * f, y0 + Math.sin(f * Math.PI * 5) * fh * .035, 28 + Math.sin(f * Math.PI * 4) * 4), opacity: 1, offset: .15 + .73 * f });
-    }
-    frames.push({ transform: at(xb, y0 + fh * .02, 14), opacity: 0, offset: 1 });
-    bt.classList.add("lent", "active");
-    br.style.opacity = 1;
-    br.animate(frames, { duration: SIDE_MS, easing: "linear", fill: "forwards" }).finished.then(() => { br.style.opacity = 0; bt.classList.remove("lent"); }, () => {});
-    paint.animate([{ clipPath: from }, { clipPath: from, offset: .15 }, { clipPath: full, offset: .88 }, { clipPath: full }], { duration: SIDE_MS, easing: "linear", fill: "forwards" });
-    text.animate([{ clipPath: from }, { clipPath: full }], { duration: 1500, delay: SIDE_MS * .62, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" });
+  let cur = -1, timer = null, hoverPause = false;
+  function show(i, fromUser) {
+    if (i === cur && !fromUser) return;
+    const first = cur === -1; cur = i;
+    const w = SW[i], r = stage.getBoundingClientRect(), cr = chips[i].getBoundingClientRect();
+    const ox = first ? r.width * .5 : cr.left + cr.width / 2 - r.left, oy = first ? r.height * .55 : r.height + 10;
+    const bl = document.createElement("div"); bl.className = "bloom";
+    bl.style.background = `radial-gradient(130% 120% at 18% 8%, ${mix(w.color, .3)}, ${w.color} 52%, ${mix(w.color, -.14)})`;
+    bl.style.clipPath = `circle(0px at ${ox}px ${oy}px)`;
+    const olds = stage.querySelectorAll(".bloom"); // the newest bloom must sit on top of the older ones
+    if (olds.length) olds[olds.length - 1].after(bl); else stage.insertBefore(bl, stage.firstChild);
+    void bl.offsetWidth;
+    bl.style.transition = reduceMotion ? "none" : "clip-path 1.25s cubic-bezier(.65,0,.2,1)";
+    bl.style.clipPath = `circle(${Math.hypot(r.width, r.height) + 40}px at ${ox}px ${oy}px)`;
+    const blooms = stage.querySelectorAll(".bloom"); blooms.forEach((x, k) => { if (k < blooms.length - 2) x.remove(); });
+    const dark = lum(w.color) > .5;
+    stage.style.setProperty("--ink", dark ? "#2a2024" : "#fbf4ec");
+    stage.classList.toggle("on-dark", !dark);
+    // words rise in one by one
+    $("palQuote").innerHTML = w.text.split(/\s+/).map((t, k) => `<span class="qw" style="--i:${k}">${esc(t)}</span>`).join(" ");
+    $("palName").textContent = w.name; $("palHex").textContent = w.color.toUpperCase();
+    $("palNo").textContent = "No. " + String(i + 1).padStart(2, "0") + " of " + String(SW.length).padStart(2, "0");
+    $("palBig").textContent = String(i + 1).padStart(2, "0");
+    stage.classList.remove("swap"); void stage.offsetWidth; stage.classList.add("swap");
+    chips.forEach((c, k) => { c.classList.toggle("active", k === i); c.setAttribute("aria-pressed", k === i); });
+    prog.style.animation = "none"; void prog.offsetWidth; prog.style.animation = "";
+    clearTimeout(timer);
+    if (!reduceMotion) timer = setTimeout(function next() { if (hoverPause) { timer = setTimeout(next, 800); return; } show((cur + 1) % SW.length); }, 6200);
   }
-  let palDone = false;
-  const paintAll = () => { if (palDone) return; palDone = true; SW.forEach((_, k) => paintSide(k)); };
-  if (!reduceMotion && "IntersectionObserver" in window) {
-    const sio = new IntersectionObserver(es => { if (es[0].isIntersecting) { sio.disconnect(); paintAll(); } }, { threshold: .3 });
-    sio.observe(sq);
-    const chk = () => { const r = sq.getBoundingClientRect(); if (r.top < innerHeight * .7 && r.bottom > 0) { removeEventListener("scroll", chk); paintAll(); } };
-    addEventListener("scroll", chk, { passive: true }); setTimeout(chk, 1500);
-  } else { paintAll(); }
+  [stage, chipsEl].forEach(el => { el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hoverPause = true; }); el.addEventListener("pointerleave", () => hoverPause = false); });
+  const pal = $("mpal");
+  if ("IntersectionObserver" in window) {
+    const pio = new IntersectionObserver(es => { if (es[0].isIntersecting) { pio.disconnect(); show(0); } }, { threshold: .35 });
+    pio.observe(pal);
+    const pchk = () => { const r = pal.getBoundingClientRect(); if (r.top < innerHeight * .65 && r.bottom > 0) { removeEventListener("scroll", pchk); show(0); } };
+    addEventListener("scroll", pchk, { passive: true }); setTimeout(pchk, 1500);
+  } else show(0);
 
   // ---------- the letter ----------
   $("lettersTitle").textContent = C.letters.title;
