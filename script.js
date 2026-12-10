@@ -370,7 +370,7 @@
   // ---------- palette ----------
   $("paletteTitle").textContent = C.palette.title;
   $("paletteSub").textContent = C.palette.sub;
-  const stage = $("bottleStage"), bottlesEl = $("bottles"), writing = $("writing"), words = $("words"), wSwash = $("wSwash"), fbrush = $("fbrush"), fbTip = $("fbTip");
+  const bottlesEl = $("bottles"), strokesEl = $("strokes");
   const bottleSVG = w => `<svg viewBox="0 0 120 214" aria-hidden="true">
     <g class="inbrush"><g transform="rotate(8 60 128)">
       <rect x="55" y="-40" width="10" height="132" rx="5" fill="#f2c88f"/>
@@ -388,64 +388,51 @@
     const b = document.createElement("button");
     b.className = "bottle";
     b.style.setProperty("--c", w.color);
-    b.setAttribute("aria-label", `${w.name}: tap to read`);
+    b.setAttribute("aria-label", `${w.name}: tap to paint it again`);
     b.innerHTML = bottleSVG(w);
-    b.addEventListener("click", () => writeWith(i, b));
+    b.addEventListener("click", () => replay(i, b));
     const wrap = document.createElement("div");
     wrap.className = "bw reveal"; wrap.dataset.anim = "drop";
     wrap.appendChild(b); bottlesEl.appendChild(wrap);
   });
 
-  let swishAnims = [], swishTok = 0;
-  const swashPath = wSwash.querySelector("path");
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const clip = (el, pct) => { el.style.clipPath = `inset(0 ${pct}% 0 0)`; };
-
-  async function writeWith(i, bottle) {
-    const w = C.palette.swatches[i], me = ++swishTok;
-    swishAnims.forEach(a => a.cancel()); swishAnims = [];
-    document.querySelectorAll(".bottle").forEach(b => b.classList.remove("lent", "active"));
-    swashPath.setAttribute("stroke", w.color); fbTip.setAttribute("fill", w.color);
-    words.classList.remove("idle"); words.textContent = w.text;
-
-    if (reduceMotion) { clip(wSwash, 0); clip(words, 0); bottle.classList.add("active"); return; }
-    clip(wSwash, 100); clip(words, 100);
-    bottle.classList.add("lent", "active");
-
-    const sr = stage.getBoundingClientRect(), br = bottle.getBoundingClientRect(), wr = writing.getBoundingClientRect();
-    const k = Math.max(br.width / 120, .75) * 1.25, fw = 44 * k, fh = 176 * k;
-    fbrush.style.width = fw + "px"; fbrush.style.height = fh + "px";
-    const at = (x, y, a) => `translate(${x - fw / 2}px, ${y - fh}px) rotate(${a}deg)`;
-    const tip = { x: br.left - sr.left + br.width * .51, y: br.top - sr.top + br.height * .645 };
-    const L = wr.left - sr.left + wr.width * .08, R = wr.left - sr.left + wr.width * .92;
-    const cy = wr.top - sr.top + wr.height * .52;
-    const run = (el, frames, opts) => { const a = el.animate(frames, { fill: "forwards", ...opts }); swishAnims.push(a); return a.finished.catch(() => "cancelled"); };
-    const sweep = (y, amp, n = 28) => Array.from({ length: n + 1 }, (_, t) => {
-      const f = t / n;
-      return { transform: at(L + (R - L) * f, y + Math.sin(f * Math.PI * 3) * amp, 30 + Math.sin(f * Math.PI * 4) * 5) };
-    });
-
-    fbrush.style.opacity = 1;
-    // 1. lift out of the bottle and arc over to the strip
-    let r = await run(fbrush, [{ transform: at(tip.x, tip.y, 8) }, { transform: at((tip.x + L) / 2, Math.min(tip.y, cy) - 90, 20), offset: .5 }, { transform: at(L, cy, 30) }], { duration: 650, easing: "ease-in-out" });
-    if (me !== swishTok) return;
-    // 2. the swish: a stripe of paint
-    await Promise.all([run(fbrush, sweep(cy, 9), { duration: 800, easing: "cubic-bezier(.4,0,.2,1)" }),
-      run(wSwash, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: 800, easing: "cubic-bezier(.4,0,.2,1)" })]);
-    if (me !== swishTok) return;
-    // 3. lift and glide back to the start
-    await run(fbrush, [{ transform: at(R, cy, 30) }, { transform: at((L + R) / 2, cy - 70, 38), offset: .5 }, { transform: at(L, cy - 4, 30) }], { duration: 450, easing: "ease-in-out" });
-    if (me !== swishTok) return;
-    // 4. write the words
-    await Promise.all([run(fbrush, sweep(cy - 4, 6, 40), { duration: 1500, easing: "cubic-bezier(.45,0,.3,1)" }),
-      run(words, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: 1500, easing: "cubic-bezier(.45,0,.3,1)" })]);
-    if (me !== swishTok) return;
-    // 5. back into its bottle
-    await run(fbrush, [{ transform: at(R, cy, 30) }, { transform: at((tip.x + R) / 2, Math.min(tip.y, cy) - 90, 20), offset: .5 }, { transform: at(tip.x, tip.y, 8) }], { duration: 650, easing: "ease-in-out" });
-    if (me !== swishTok) return;
-    fbrush.style.opacity = 0;
-    bottle.classList.remove("lent");
+  // Five paint strokes, scattered (not in a row). Each paints itself, and they all do it at the same moment.
+  const BLOBS = [
+    "M24 70 C70 34 120 98 190 62 S320 40 378 68",
+    "M20 62 C80 98 140 30 210 66 S330 96 380 58",
+    "M26 66 C60 40 130 92 200 56 S316 84 376 64",
+  ];
+  const strokeEls = C.palette.swatches.map((w, i) => {
+    const el = document.createElement("div");
+    el.className = "ps"; el.style.setProperty("--n", i);
+    el.innerHTML = `<svg class="ps-paint" viewBox="0 0 400 132" preserveAspectRatio="none" aria-hidden="true"><path d="${BLOBS[i % 3]}" fill="none" stroke="${esc(w.color)}" stroke-width="104" stroke-linecap="round" opacity=".95"/></svg><p class="ps-text">${esc(w.text)}</p>`;
+    strokesEl.appendChild(el);
+    return el;
+  });
+  const paintStroke = (el, delay = 0) => {
+    const paint = el.querySelector(".ps-paint"), text = el.querySelector(".ps-text");
+    if (reduceMotion) { paint.style.clipPath = text.style.clipPath = "inset(0)"; return; }
+    const run = (n, ms, d) => n.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: ms, delay: d, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" });
+    run(paint, 1700, delay); run(text, 1500, delay + 450);
+  };
+  let strokesDone = false;
+  const paintAll = () => { if (strokesDone) return; strokesDone = true; strokeEls.forEach(el => paintStroke(el)); };
+  function replay(i, bottle) {
+    strokesDone = true;
+    document.querySelectorAll(".bottle").forEach(x => x.classList.remove("active"));
+    bottle.classList.add("active");
+    const el = strokeEls[i]; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse");
+    el.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    paintStroke(el);
   }
+  // hidden until it scrolls into view, then every stroke paints at once
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    strokesEl.classList.add("armed");
+    const sio = new IntersectionObserver(es => { if (es[0].isIntersecting) { sio.disconnect(); strokesEl.classList.remove("armed"); paintAll(); } }, { threshold: .25 });
+    sio.observe(strokesEl);
+    const chk = () => { const r = strokesEl.getBoundingClientRect(); if (r.top < innerHeight * .8 && r.bottom > 0) { removeEventListener("scroll", chk); strokesEl.classList.remove("armed"); paintAll(); } };
+    addEventListener("scroll", chk, { passive: true }); setTimeout(chk, 1500);
+  } else paintAll();
 
   // ---------- the letter ----------
   $("lettersTitle").textContent = C.letters.title;
