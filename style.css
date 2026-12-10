@@ -191,41 +191,21 @@ h2.in .w > span { transform: none; }
 .stat span { display: block; margin-top: 12px; font-size: 1rem; }
 .stat:not(:nth-child(4n+1)) span { color: var(--ink-soft); }
 
-/* palette: paint bottles, a brush that swishes and writes */
-.bottle-stage { position: relative; max-width: 900px; margin: 0 auto; }
-.bottles { display: flex; justify-content: center; align-items: flex-end; gap: clamp(6px, 2.4vw, 28px); padding-top: 70px; }
-.bw { width: clamp(56px, 15vw, 150px); }
-.bottle { border: 0; background: none; padding: 0; cursor: pointer; width: 100%; transition: transform .3s cubic-bezier(.3,1.7,.5,1); animation: idle 4.4s ease-in-out infinite; font: inherit; }
-.bottle:nth-child(2n) { animation-delay: -1.5s; } .bottle:nth-child(3n) { animation-delay: -3s; }
-.bottle:nth-child(1) { transform: rotate(-2deg); } .bottle:nth-child(3) { transform: rotate(1.5deg); } .bottle:nth-child(5) { transform: rotate(-1.5deg); }
-.bottle:hover, .bottle:focus-visible { transform: translateY(-10px) rotate(-2deg); outline: none; }
+/* palette: four bottles at the corners of a square; their brushes paint its sides */
+.sq { position: relative; width: min(600px, 88vw); aspect-ratio: 1; margin: 90px auto 60px; }
+.sq-bar { position: absolute; border-radius: 40px / 22px; filter: drop-shadow(0 10px 12px rgba(0,0,0,.4)); opacity: .96; }
+.sq-lines { position: absolute; left: 24%; right: 24%; top: 24%; bottom: 24%; display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 2.4vw, 20px); text-align: center; clip-path: inset(0 100% 0 0); }
+.sq-lines p { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 600; letter-spacing: .01em; font-size: clamp(.86rem, 2.55vw, 1.28rem); line-height: 1.25; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+.bottle { position: absolute; width: 20%; z-index: 3; border: 0; background: none; padding: 0; cursor: pointer; transition: transform .3s cubic-bezier(.3,1.7,.5,1); animation: idle 4.4s ease-in-out infinite; font: inherit; }
+.bottle:nth-of-type(2n) { animation-delay: -1.5s; } .bottle:nth-of-type(3n) { animation-delay: -3s; }
+.bottle:hover, .bottle:focus-visible { transform: translateY(-8px) rotate(-2deg); outline: none; }
 .bottle svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 18px 16px rgba(0,0,0,.6)); }
 .bottle .bl-name { font-family: var(--script); }
 .bottle .inbrush { transition: opacity .2s; }
 .bottle.lent .inbrush { opacity: 0; }
 .bottle.active svg { filter: drop-shadow(0 0 18px var(--c)) drop-shadow(0 18px 16px rgba(0,0,0,.6)); }
 @keyframes idle { 50% { translate: 0 -4px; } }
-.shelf { height: 18px; width: min(100%, 800px); margin: -4px auto 0; background: linear-gradient(var(--wood), #946b43); border: 2px solid var(--wood-edge); border-radius: 6px; box-shadow: 0 20px 26px -12px rgba(0,0,0,.8); position: relative; }
-
-/* five paint strokes, scattered, all painting at once */
-.strokes { position: relative; margin: 46px auto 0; display: flex; flex-direction: column; gap: 14px; }
-.ps { position: relative; width: min(100%, 460px); min-height: 118px; display: grid; place-items: center; padding: 22px 34px; }
-.ps:nth-child(odd) { align-self: flex-start; transform: rotate(-2.5deg); } .ps:nth-child(even) { align-self: flex-end; transform: rotate(2.5deg); }
-.ps-paint { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 100% 0 0); filter: drop-shadow(0 12px 14px rgba(0,0,0,.4)); }
-.ps-text { position: relative; margin: 0; text-align: center; font-family: var(--serif); font-style: italic; font-weight: 600; letter-spacing: .01em; font-size: clamp(1.25rem, 4vw, 1.75rem); line-height: 1.25; color: var(--dark); clip-path: inset(0 100% 0 0); }
-.strokes.armed .ps { opacity: 0; }
-.ps.pulse { animation: pspulse .7s ease; }
-@keyframes pspulse { 40% { scale: 1.05; } }
-@media (min-width: 701px) {
-  .strokes { display: block; height: 560px; max-width: 900px; }
-  .ps { position: absolute; width: 54%; min-height: 128px; padding: 26px 44px; }
-  .ps:nth-child(1) { left: 1%;  top: 0%;  transform: rotate(-3deg); }
-  .ps:nth-child(2) { left: 45%; top: 17%; transform: rotate(2.5deg); }
-  .ps:nth-child(3) { left: 5%;  top: 37%; transform: rotate(2deg); }
-  .ps:nth-child(4) { left: 41%; top: 55%; transform: rotate(-2.5deg); }
-  .ps:nth-child(5) { left: 12%; top: 75%; transform: rotate(3deg); }
-}
-@media (prefers-reduced-motion: reduce) { .strokes.armed .ps { opacity: 1; } }
+.sq-brush { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; transform-origin: 50% 100%; opacity: 0; filter: drop-shadow(0 8px 6px rgba(0,0,0,.45)); overflow: visible; }
 
 /* letter + envelope */
 .post { position: relative; display: flex; justify-content: center; padding: 120px 0 30px; transition: padding .9s ease; }

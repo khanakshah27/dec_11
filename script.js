@@ -370,7 +370,7 @@
   // ---------- palette ----------
   $("paletteTitle").textContent = C.palette.title;
   $("paletteSub").textContent = C.palette.sub;
-  const bottlesEl = $("bottles"), strokesEl = $("strokes");
+  const sq = $("sq");
   const bottleSVG = w => `<svg viewBox="0 0 120 214" aria-hidden="true">
     <g class="inbrush"><g transform="rotate(8 60 128)">
       <rect x="55" y="-40" width="10" height="132" rx="5" fill="#f2c88f"/>
@@ -384,55 +384,78 @@
     <rect x="26" y="148" width="68" height="36" rx="5" fill="#fffdf8" opacity=".96"/>
     <text class="bl-name" x="60" y="173" text-anchor="middle" font-size="18" fill="#2f3e4e">${esc(w.name)}</text>
   </svg>`;
-  C.palette.swatches.forEach((w, i) => {
+  // Four bottles at the corners of a square. Their brushes paint the four sides, all at the same moment.
+  const SW = C.palette.swatches.slice(0, 4);
+  const CORNER = [[16, 16], [84, 16], [84, 84], [16, 84]];      // % of the square
+  const TH = 5.6;                                                 // stroke thickness, %
+  const DIR = ["inset(0 100% 0 0)", "inset(0 0 100% 0)", "inset(0 0 0 100%)", "inset(100% 0 0 0)"]; // where each stroke starts
+  const bars = [], bottleEls = [], brushEls = [];
+  const barBox = k => {
+    const [x0, y0] = CORNER[k], [x1, y1] = CORNER[(k + 1) % 4], h = TH / 2;
+    return [Math.min(x0, x1) - h, Math.min(y0, y1) - h, Math.abs(x1 - x0) + TH, Math.abs(y1 - y0) + TH];
+  };
+  SW.forEach((w, k) => {
+    const [bx, by, bw, bh] = barBox(k);
+    const bar = document.createElement("div");
+    bar.className = "sq-bar"; bar.style.cssText = `left:${bx}%;top:${by}%;width:${bw}%;height:${bh}%;background:${w.color};clip-path:${DIR[k]}`;
+    sq.appendChild(bar); bars.push(bar);
+  });
+  const lines = document.createElement("div"); lines.className = "sq-lines";
+  lines.innerHTML = SW.map(w => `<p style="color:${esc(w.color)}">${esc(w.text)}</p>`).join("");
+  sq.appendChild(lines);
+  SW.forEach((w, k) => {
     const b = document.createElement("button");
-    b.className = "bottle";
-    b.style.setProperty("--c", w.color);
-    b.setAttribute("aria-label", `${w.name}: tap to paint it again`);
+    b.className = "bottle"; b.style.setProperty("--c", w.color);
+    b.style.left = (CORNER[k][0] - 10) + "%"; b.style.top = (CORNER[k][1] - 17) + "%";
+    b.setAttribute("aria-label", `${w.name}: tap to paint again`);
     b.innerHTML = bottleSVG(w);
-    b.addEventListener("click", () => replay(i, b));
-    const wrap = document.createElement("div");
-    wrap.className = "bw reveal"; wrap.dataset.anim = "drop";
-    wrap.appendChild(b); bottlesEl.appendChild(wrap);
+    b.addEventListener("click", () => paintSide(k, true));
+    sq.appendChild(b); bottleEls.push(b);
+    const br = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    br.setAttribute("viewBox", "0 0 44 176"); br.setAttribute("class", "sq-brush"); br.setAttribute("aria-hidden", "true");
+    br.innerHTML = `<rect x="17" y="0" width="10" height="130" rx="5" fill="#f2c88f"/><rect x="15.5" y="120" width="13" height="22" rx="2.5" fill="#cfd8de"/><path d="M15 140 L29 140 L27 166 Q22 176 17 166 Z" fill="${esc(w.color)}"/>`;
+    sq.appendChild(br); brushEls.push(br);
   });
 
-  // Five paint strokes, scattered (not in a row). Each paints itself, and they all do it at the same moment.
-  const BLOBS = [
-    "M24 70 C70 34 120 98 190 62 S320 40 378 68",
-    "M20 62 C80 98 140 30 210 66 S330 96 380 58",
-    "M26 66 C60 40 130 92 200 56 S316 84 376 64",
-  ];
-  const strokeEls = C.palette.swatches.map((w, i) => {
-    const el = document.createElement("div");
-    el.className = "ps"; el.style.setProperty("--n", i);
-    el.innerHTML = `<svg class="ps-paint" viewBox="0 0 400 132" preserveAspectRatio="none" aria-hidden="true"><path d="${BLOBS[i % 3]}" fill="none" stroke="${esc(w.color)}" stroke-width="104" stroke-linecap="round" opacity=".95"/></svg><p class="ps-text">${esc(w.text)}</p>`;
-    strokesEl.appendChild(el);
-    return el;
-  });
-  const paintStroke = (el, delay = 0) => {
-    const paint = el.querySelector(".ps-paint"), text = el.querySelector(".ps-text");
-    if (reduceMotion) { paint.style.clipPath = text.style.clipPath = "inset(0)"; return; }
-    const run = (n, ms, d) => n.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: ms, delay: d, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" });
-    run(paint, 1700, delay); run(text, 1500, delay + 450);
-  };
-  let strokesDone = false;
-  const paintAll = () => { if (strokesDone) return; strokesDone = true; strokeEls.forEach(el => paintStroke(el)); };
-  function replay(i, bottle) {
-    strokesDone = true;
-    document.querySelectorAll(".bottle").forEach(x => x.classList.remove("active"));
-    bottle.classList.add("active");
-    const el = strokeEls[i]; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse");
-    el.getAnimations({ subtree: true }).forEach(a => a.cancel());
-    paintStroke(el);
+  const SIDE_MS = 2400;
+  function paintSide(k, solo) {
+    const bar = bars[k], br = brushEls[k], bottle = bottleEls[k], S = sq.clientWidth;
+    const px = v => v / 100 * S;
+    if (reduceMotion) { bar.style.clipPath = "inset(0)"; return; }
+    bar.getAnimations().forEach(a => a.cancel()); br.getAnimations().forEach(a => a.cancel());
+    const [x0, y0] = CORNER[k], [x1, y1] = CORNER[(k + 1) % 4];
+    const fh = S * .24, fw = fh * 44 / 176;
+    br.style.width = fw + "px"; br.style.height = fh + "px";
+    const at = (x, y, a) => `translate(${x - fw / 2}px, ${y - fh}px) rotate(${a}deg)`;
+    const start = { x: px(CORNER[k][0]), y: px(CORNER[k][1]) + S * .04 };
+    const N = 30, frames = [{ transform: at(start.x, start.y, 8), opacity: 1, offset: 0 }];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, wob = Math.sin(f * Math.PI * 5) * S * .006;
+      const vertical = x0 === x1;
+      frames.push({
+        transform: at(px(x0 + (x1 - x0) * f) + (vertical ? wob : 0), px(y0 + (y1 - y0) * f) + S * .035 + (vertical ? 0 : wob), 28 + Math.sin(f * Math.PI * 4) * 4),
+        opacity: 1, offset: .14 + .74 * f });
+    }
+    frames.push({ transform: at(px(x1), px(y1) + S * .02, 14), opacity: 0, offset: 1 });
+    bottle.classList.add("lent", "active");
+    br.style.opacity = 1;
+    const anim = br.animate(frames, { duration: SIDE_MS, easing: "linear", fill: "forwards" });
+    bar.animate([{ clipPath: DIR[k] }, { clipPath: DIR[k], offset: .14 }, { clipPath: "inset(0 0 0 0)", offset: .88 }, { clipPath: "inset(0 0 0 0)" }], { duration: SIDE_MS, easing: "linear", fill: "forwards" });
+    anim.finished.then(() => { br.style.opacity = 0; bottle.classList.remove("lent"); }, () => {});
+    if (solo) return;
   }
-  // hidden until it scrolls into view, then every stroke paints at once
+  function writeLines() {
+    if (reduceMotion) { lines.style.clipPath = "inset(0)"; return; }
+    lines.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 1800, delay: SIDE_MS * .8, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" });
+  }
+  let sqDone = false;
+  const paintAll = () => { if (sqDone) return; sqDone = true; SW.forEach((_, k) => paintSide(k)); writeLines(); };
   if (!reduceMotion && "IntersectionObserver" in window) {
-    strokesEl.classList.add("armed");
-    const sio = new IntersectionObserver(es => { if (es[0].isIntersecting) { sio.disconnect(); strokesEl.classList.remove("armed"); paintAll(); } }, { threshold: .25 });
-    sio.observe(strokesEl);
-    const chk = () => { const r = strokesEl.getBoundingClientRect(); if (r.top < innerHeight * .8 && r.bottom > 0) { removeEventListener("scroll", chk); strokesEl.classList.remove("armed"); paintAll(); } };
+    const sio = new IntersectionObserver(es => { if (es[0].isIntersecting) { sio.disconnect(); paintAll(); } }, { threshold: .3 });
+    sio.observe(sq);
+    const chk = () => { const r = sq.getBoundingClientRect(); if (r.top < innerHeight * .7 && r.bottom > 0) { removeEventListener("scroll", chk); paintAll(); } };
     addEventListener("scroll", chk, { passive: true }); setTimeout(chk, 1500);
-  } else paintAll();
+  } else { paintAll(); }
 
   // ---------- the letter ----------
   $("lettersTitle").textContent = C.letters.title;

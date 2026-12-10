@@ -66,7 +66,6 @@ window.CONTENT = {
       { color: "#e9c98b", name: "Gold", text: "Your laughter, bright and impossible to ignore." },
       { color: "#9fc2a8", name: "Sage", text: "Your calm, the steadiness we lean on." },
       { color: "#f4efe6", name: "Pearl", text: "Your dreams, always bigger than the canvas." },
-      { color: "#ffc2cf", name: "Blush", text: "Your tenderness, in every little thing you do." },
     ],
   },
 
